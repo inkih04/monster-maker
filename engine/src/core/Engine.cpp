@@ -92,7 +92,7 @@ void Engine::startLoop(std::function<void(int)> gameUpdate, std::function<void()
             int deltaTime = static_cast<int>(1000.0f * (currentTime - timePreviousFrame));
 
             InputManager::getInstance().update();
-            UiManager::getInstance().update();
+            UiManager::getInstance().update(deltaTime);
             if (gameUpdate) gameUpdate(deltaTime);
 
             glViewport(0, 0, m_width, m_height);

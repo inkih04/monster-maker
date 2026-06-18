@@ -27,7 +27,7 @@ public:
 
     void init(int width, int height, float dpiScale, const std::string& fontPath);
     void resize(int width, int height);
-    void update();
+    void update(int deltaTime);
     void render();
     void shutdown();
 

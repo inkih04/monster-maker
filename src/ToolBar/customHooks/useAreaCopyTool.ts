@@ -101,7 +101,7 @@ export function useAreaCopyTool(): UseAreaCopyToolResult {
 				if (!srcEntity) return;
 
 				const existingTile = newPaintedTiles.find(
-					(t) => t.x === destX && t.y === destY && t.layer === srcTile.layer
+					(t) => t.x === destX && t.y === destY && t.layer === activeLayer
 				);
 				if (existingTile) {
 					delete newEntities[existingTile.entityId];
@@ -113,6 +113,7 @@ export function useAreaCopyTool(): UseAreaCopyToolResult {
 				const clonedEntity = {
 					...srcEntity,
 					id: newId,
+					layer: activeLayer,
 					components: {
 						...srcEntity.components,
 						POSITION: srcEntity.components.POSITION
@@ -132,7 +133,7 @@ export function useAreaCopyTool(): UseAreaCopyToolResult {
 					tilesetX: srcTile.tilesetX,
 					tilesetY: srcTile.tilesetY,
 					entityId: newId,
-					layer: srcTile.layer,
+					layer: activeLayer,
 					spriteSheetPath: srcTile.spriteSheetPath,
 				});
 			});

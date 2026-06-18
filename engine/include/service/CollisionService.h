@@ -5,6 +5,8 @@
 #ifndef POKEMONGAMEENGINE_COLLISIONSERVICE_H
 #define POKEMONGAMEENGINE_COLLISIONSERVICE_H
 #include <unordered_map>
+#include <vector>
+#include <functional>
 
 #include "Direction.h"
 #include "Position.h"
@@ -13,9 +15,8 @@ class Entity;
 
 class CollisionService {
     private:
-        std::unordered_map<Position, Entity*> m_collisionEntities;
+        std::unordered_multimap<Position, Entity*> m_collisionEntities;
         void forEachGridCell(int x, int y, int w, int h, const std::function<bool(const Position &)> &func);
-
 
     public:
         CollisionService() = default;
