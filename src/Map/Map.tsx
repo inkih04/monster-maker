@@ -255,7 +255,7 @@ function Map() {
 		onTileDrag: (x, y, modifiers) => {
 			if (isBrushBlocked) return;
 			if (!visibleLayers[activeLayer]) return;
-			if (activeTool === 'area-copy') return; // no drag for area-copy
+			if (activeTool === 'area-copy') return; 
 			if (activeTool === 'select' || !lockedLayers[activeLayer]) onTileDrag(x, y, modifiers);
 		},
 	});
