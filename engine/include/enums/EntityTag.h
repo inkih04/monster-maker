@@ -58,6 +58,10 @@ inline std::string tagToString(EntityTag tag) {
 
 
 inline EntityTag stringToTag(const std::string& str) {
+    std::string lowerStr = str;
+    for (char& c : lowerStr) {
+        if (c >= 'A' && c <= 'Z') c = c - 'A' + 'a';
+    }
     static const std::unordered_map<std::string, EntityTag> values = {
         {"player", EntityTag::PLAYER},
         {"enemy", EntityTag::ENEMY},
@@ -74,7 +78,7 @@ inline EntityTag stringToTag(const std::string& str) {
         {"spawn_point", EntityTag::SPAWN_POINT}
     };
 
-    auto it = values.find(str);
+    auto it = values.find(lowerStr);
     return (it != values.end()) ? it->second : EntityTag::UNKNOWN;
 }
 

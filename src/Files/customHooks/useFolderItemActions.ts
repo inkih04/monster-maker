@@ -29,6 +29,7 @@ export function useFolderItemActions(folder: FolderNode) {
 
 	const lastFolderAction = useFolderEventsStore((state) => state.lastFolderAction);
 	const lastFolderMenuClosed = useFolderEventsStore((state) => state.lastFolderMenuClosed);
+	const clearLastFolderAction = useFolderEventsStore((state) => state.clearLastFolderAction);
 
 	useEffect(() => {
 		if (!lastFolderMenuClosed) return;
@@ -43,10 +44,12 @@ export function useFolderItemActions(folder: FolderNode) {
 
 		if (lastFolderAction.action === 'create-folder') {
 			setCreatingFolderUnder(folder);
+			clearLastFolderAction();
 		} else if (lastFolderAction.action === 'delete-folder') {
 			setDeletingFolder(folder);
+			clearLastFolderAction();
 		}
-	}, [lastFolderAction, folder.path, setCreatingFolderUnder, setDeletingFolder]);
+	}, [lastFolderAction, folder.path, setCreatingFolderUnder, setDeletingFolder, clearLastFolderAction]);
 
 	useEffect(() => {
 		if (isCreatingHere) {

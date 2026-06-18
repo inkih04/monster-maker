@@ -37,9 +37,12 @@ void UiManager::resize(int width, int height) {
         m_context->SetDimensions(Rml::Vector2i(width, height));
 }
 
-void UiManager::update() {
+void UiManager::update(int deltaTime) {
     if (m_context)
         m_context->Update();
+    for (auto& [id, doc] : m_documents) {
+        if (doc) doc->update(deltaTime);
+    }
 }
 
 void UiManager::render() {

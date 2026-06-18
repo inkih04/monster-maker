@@ -40,7 +40,7 @@ void CollisionService::initCollisionCache(const std::vector<Entity*>& collisionE
 
             forEachGridCell(realX, realY, collComp->getWidth(), collComp->getHeight(),
                 [&](const Position& key) {
-                    m_collisionEntities[key] = entity;
+                    m_collisionEntities.insert({key, entity});
                     return true;
                 }
             );
@@ -107,9 +107,11 @@ Entity* CollisionService::getEntityInLineOfSight(
 
         Position key(snapToGrid(checkX), snapToGrid(checkY));
 
-        auto it = m_collisionEntities.find(key);
-        if (it != m_collisionEntities.end() && it->second != source) {
-            return it->second;
+        auto range = m_collisionEntities.equal_range(key);
+        for (auto it = range.first; it != range.second; ++it) {
+            if (it->second != source) {
+                return it->second;
+            }
         }
     }
 
@@ -127,9 +129,13 @@ void CollisionService::updatePositionCollisionCache(const Position& oldPos, cons
 
     forEachGridCell(oldPos.x + ox, oldPos.y + oy, w, h,
         [&](const Position& key) {
-            auto it = m_collisionEntities.find(key);
-            if (it != m_collisionEntities.end() && it->second == entity) {
-                m_collisionEntities.erase(it);
+            auto range = m_collisionEntities.equal_range(key);
+            for (auto it = range.first; it != range.second; ) {
+                if (it->second == entity) {
+                    it = m_collisionEntities.erase(it);
+                } else {
+                    ++it;
+                }
             }
             return true;
         }
@@ -137,7 +143,7 @@ void CollisionService::updatePositionCollisionCache(const Position& oldPos, cons
 
     forEachGridCell(newPos.x + ox, newPos.y + oy, w, h,
         [&](const Position& key) {
-            m_collisionEntities[key] = entity;
+            m_collisionEntities.insert({key, entity});
             return true;
         }
     );
@@ -159,10 +165,12 @@ bool CollisionService::isAreaFree(const Position& targetPos, const int width, co
 
     forEachGridCell(checkX, checkY, width, height,
         [&](const Position& key) {
-            auto it = m_collisionEntities.find(key);
-            if (it != m_collisionEntities.end() && it->second != source) {
-                isFree = false;
-                return false;
+            auto range = m_collisionEntities.equal_range(key);
+            for (auto it = range.first; it != range.second; ++it) {
+                if (it->second != source) {
+                    isFree = false;
+                    return false;
+                }
             }
             return true;
         }
@@ -170,7 +178,6 @@ bool CollisionService::isAreaFree(const Position& targetPos, const int width, co
 
     return isFree;
 }
-
 
 Entity* CollisionService::getEntityAtArea(const Position& targetPos, const int width, const int height, const Entity* source) {
     int checkX = targetPos.x;
@@ -188,10 +195,12 @@ Entity* CollisionService::getEntityAtArea(const Position& targetPos, const int w
 
     forEachGridCell(checkX, checkY, width, height,
         [&](const Position& key) {
-            auto it = m_collisionEntities.find(key);
-            if (it != m_collisionEntities.end() && it->second != source) {
-                foundEntity = it->second;
-                return false;
+            auto range = m_collisionEntities.equal_range(key);
+            for (auto it = range.first; it != range.second; ++it) {
+                if (it->second != source) {
+                    foundEntity = it->second;
+                    return false;
+                }
             }
             return true;
         }
@@ -214,9 +223,13 @@ void CollisionService::removeEntity(Entity* entity) {
 
     forEachGridCell(realX, realY, collComp->getWidth(), collComp->getHeight(),
         [&](const Position& key) {
-            auto it = m_collisionEntities.find(key);
-            if (it != m_collisionEntities.end() && it->second == entity) {
-                m_collisionEntities.erase(it);
+            auto range = m_collisionEntities.equal_range(key);
+            for (auto it = range.first; it != range.second; ) {
+                if (it->second == entity) {
+                    it = m_collisionEntities.erase(it);
+                } else {
+                    ++it;
+                }
             }
             return true;
         }

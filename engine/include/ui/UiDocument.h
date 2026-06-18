@@ -15,6 +15,7 @@ public:
 
     void setRmlDocument(Rml::ElementDocument* doc);
     void close();
+    void update(int deltaTime);
 
     void initModel(const std::string& modelName, const sol::table& data);
     void updateModel(const sol::table& data);
@@ -39,6 +40,7 @@ private:
 
     sol::environment m_env;
     sol::protected_function m_luaOnStart;
+    sol::protected_function m_luaOnUpdate;
     sol::protected_function m_luaOnDestroy;
 };
 

@@ -149,7 +149,18 @@ void UiDocument::loadScript(const std::string& path) {
 
     std::cerr << "[ENGINE]" << "UI Script loaded" << std::endl;
     m_luaOnStart   = m_env["onStart"];
+    m_luaOnUpdate  = m_env["onUpdate"];
     m_luaOnDestroy = m_env["onDestroy"];
+}
+
+void UiDocument::update(int deltaTime) {
+    if (m_luaOnUpdate.valid()) {
+        auto result = m_luaOnUpdate(deltaTime);
+        if (!result.valid()) {
+            sol::error err = result;
+            std::cerr << "[ENGINE][UiDocument][ERROR] onUpdate (" << m_scriptPath.value_or("no script") << "): " << err.what() << std::endl;
+        }
+    }
 }
 
 void UiDocument::callHook(sol::protected_function& fn, const std::string& hookName) {
