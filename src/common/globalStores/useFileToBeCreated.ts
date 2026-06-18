@@ -80,7 +80,7 @@ export const useFileToBeCreatedStore = create<FileToBeCreatedStore>((set, get) =
 		const result = await window.api.saveFileCompletePath(name + extension, path, safeContent);
 
 		if (result.success) {
-			const isMapFile = extension === '.json';
+			const isMapFile = extension === '.map';
 			const hasMapContent = isMapFileWithContent(safeContent);
 
 			if (isMapFile && hasMapContent) {
