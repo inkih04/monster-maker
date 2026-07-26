@@ -49,4 +49,14 @@ describe('useFolderEventsStore', () => {
 			folderPath: '/path/2',
 		});
 	});
+
+	it('should clear last folder action', () => {
+		const store = useFolderEventsStore.getState();
+
+		store.dispatchFolderAction('CREATE', '/path/1');
+		expect(useFolderEventsStore.getState().lastFolderAction).not.toBeNull();
+
+		store.clearLastFolderAction();
+		expect(useFolderEventsStore.getState().lastFolderAction).toBeNull();
+	});
 });

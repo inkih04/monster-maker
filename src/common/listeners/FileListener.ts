@@ -180,7 +180,7 @@ export function FileListener() {
 				setIsDirty(false);
 				console.log('File saved:', result);
 			} else {
-				setFileExtension('.json');
+				setFileExtension('.map');
 				setContent(contentMap);
 				openFileCreation(true);
 			}

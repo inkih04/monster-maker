@@ -49,6 +49,10 @@ inline std::string layerToString(EntityLayer layer) {
 }
 
 inline EntityLayer stringToLayer(const std::string& str) {
+    std::string lowerStr = str;
+    for (char& c : lowerStr) {
+        if (c >= 'A' && c <= 'Z') c = c - 'A' + 'a';
+    }
     static const std::unordered_map<std::string, EntityLayer> values = {
         {"ground", EntityLayer::GROUND},
         {"decoration", EntityLayer::DECORATION},
@@ -59,7 +63,7 @@ inline EntityLayer stringToLayer(const std::string& str) {
         {"ui_menu", EntityLayer::UI_MENU}
     };
 
-    auto it = values.find(str);
+    auto it = values.find(lowerStr);
     return (it != values.end()) ? it->second : EntityLayer::UNKNOWN;
 }
 

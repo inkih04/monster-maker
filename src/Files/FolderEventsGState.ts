@@ -14,6 +14,7 @@ interface FolderEventsStore {
 	lastFolderMenuClosed: FolderMenuClosedEvent | null;
 	dispatchFolderAction: (action: string, folderPath: string) => void;
 	dispatchFolderMenuClosed: (folderPath: string) => void;
+	clearLastFolderAction: () => void;
 }
 
 export const useFolderEventsStore = create<FolderEventsStore>((set) => ({
@@ -25,4 +26,6 @@ export const useFolderEventsStore = create<FolderEventsStore>((set) => ({
 
 	dispatchFolderMenuClosed: (folderPath) =>
 		set({ lastFolderMenuClosed: { folderPath } }),
+
+	clearLastFolderAction: () => set({ lastFolderAction: null }),
 }));

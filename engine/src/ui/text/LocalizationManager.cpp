@@ -14,7 +14,7 @@ void LocalizationManager::load(const std::string& lang) {
 
     std::ifstream file(path);
     if (!file.is_open()) {
-        std::cerr << "[ENGINE][LocalizationManager][ERROR] Cannot open: " << path << std::endl;
+        std::cerr << "[ENGINE][ERROR][LocalizationManager] Cannot open: " << path << std::endl;
         return;
     }
 
@@ -22,7 +22,7 @@ void LocalizationManager::load(const std::string& lang) {
     try {
         file >> data;
     } catch (const json::exception& e) {
-        std::cerr << "[ENGINE][LocalizationManager][ERROR] Parse error in " << path
+        std::cerr << "[ENGINE][ERROR][LocalizationManager] Parse error in " << path
                   << ": " << e.what() << std::endl;
         return;
     }
@@ -44,5 +44,7 @@ const std::string& LocalizationManager::get(const std::string& key) const {
     if (it != m_table.end())
         return it->second;
 
+    std::cerr << "[ENGINE][ERROR][LocalizationManager] Could not fin key on lang " << m_table.size()
+    << key << " " << key << "'" << std::endl;
     return key;
 }
