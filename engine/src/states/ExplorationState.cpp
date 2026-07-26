@@ -65,6 +65,11 @@ void ExplorationState::changeMap(const std::string& mapPath) {
 
     EntityLoader::loadEntitiesFromFile(mapPath, *m_entityManager);
 
+    for (auto& entity : m_entityManager->getEntitiesByTag(EntityTag::PLAYER))
+    {
+        m_entityManager->destroyEntity(entity);
+    }
+
     if (playerEntity) {
         m_entityManager->adoptEntity(std::move(playerEntity), EntityTag::PLAYER, EntityLayer::ENTITIES);
     }

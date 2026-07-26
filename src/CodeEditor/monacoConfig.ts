@@ -125,6 +125,9 @@ export const EDITOR_OPTIONS: Monaco.editor.IStandaloneEditorConstructionOptions 
 		comments: false,
 		strings: true,
 	},
+	suggest: {
+		insertMode: 'insert',
+	},
 	tabSize: 2,
 	padding: { top: 12, bottom: 12 },
 };

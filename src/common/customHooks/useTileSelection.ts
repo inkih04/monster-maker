@@ -28,8 +28,8 @@ export function useTileSelection({
 
 		const scaledTileSize = tileSize * zoom;
 
-		const tileX = Math.floor(x / scaledTileSize);
-		const tileY = Math.floor(y / scaledTileSize);
+		const tileX = Math.max(0, Math.floor(x / scaledTileSize));
+		const tileY = Math.max(0, Math.floor(y / scaledTileSize));
 
 		return { x: tileX, y: tileY };
 	};
