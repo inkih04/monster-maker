@@ -8,6 +8,7 @@ import AnimationSetSection from './AnimationSetSection';
 import { useAnimationInspector } from './customHooks/useAnimationInspector';
 import { useMapStore } from '../../../Map/MapGState';
 import { useFolderStore } from '../../../common/globalStores/useFolderStore';
+import { joinProjectPath } from '../../../common/utils/pathUtils';
 import { useTranslation } from 'react-i18next';
 
 function AnimationInspector() {
@@ -79,7 +80,7 @@ function AnimationInspector() {
 		if (!fileData) return;
 		const file = JSON.parse(fileData);
 		if (file.type !== 'tileset' || !selectedFolder) return;
-		const finalPath = await window.api.pathUnion(selectedFolder?.path, file.path);
+		const finalPath = joinProjectPath(selectedFolder?.path, file.path);
 		if (selectedEntityId)
 			updateComponent(selectedEntityId, 'RENDER', { spriteSheetPath: finalPath });
 	};

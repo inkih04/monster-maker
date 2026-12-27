@@ -6,56 +6,64 @@ import FolderNode from '../../global/types/folderNode';
 import { FileSystemService } from './FileSystemService';
 import { ProjectWatcherManager } from './ProjectWatcherManager';
 
+export interface SaveFileOptions {
+	createDirs?: boolean;
+}
+
+type ResolvedProjectPath =
+	| { ok: true; fullPath: string; normalizedRelative: string }
+	| { ok: false; error: string };
+
 export class ProjectFileManager {
 	constructor(
 		private readonly fileSystemService: FileSystemService = new FileSystemService(),
 		private readonly watcherManager?: ProjectWatcherManager
 	) {}
 
-	public deleteFile(fileRelativePath: string, folderPath: string, pd: ProjectData): boolean {
-		try {
-			const projectPath = this.fileSystemService.getProjectPath(pd);
-			const completePath = path.join(projectPath, path.join(folderPath, fileRelativePath));
-
-			log(completePath);
-
-			if (!this.fileSystemService.exists(completePath)) {
-				console.log(`File does not exist: ${completePath}`);
-				return false;
-			}
-
-			this.fileSystemService.deleteFile(completePath);
-			this.watcherManager?.notifyFilesChangedIfWatched(fileRelativePath);
-
-			return true;
-		} catch (error) {
-			console.log(`Error deleting file: ${error}`);
-			return false;
-		}
-	}
-
-	public deleteFileFullPath(pathComplete: string, pd: ProjectData): boolean {
-		try {
-			const projectPath = this.fileSystemService.getProjectPath(pd);
-			const completePath = path.join(projectPath, pathComplete);
-
-			if (!this.fileSystemService.exists(completePath)) {
-				console.log(`File does not exist: ${completePath}`);
-				return false;
-			}
-
-			this.fileSystemService.deleteFile(completePath);
-			this.watcherManager?.notifyFilesChangedIfWatched(pathComplete);
-
-			return true;
-		} catch (error) {
-			console.log(`Error deleting file: ${error}`);
-			return false;
-		}
-	}
-
 	private normalizePath(p: string): string {
 		return p.replace(/\\/g, '/');
+	}
+
+	private resolveProjectFilePath(pd: ProjectData, relativePath: string): ResolvedProjectPath {
+		const projectPath = path.resolve(this.fileSystemService.getProjectPath(pd));
+		const normalizedInput = this.normalizePath(relativePath);
+		const fullPath = path.resolve(projectPath, normalizedInput);
+		const rel = path.relative(projectPath, fullPath);
+
+		if (rel.startsWith('..') || path.isAbsolute(rel)) {
+			return { ok: false, error: 'Path escapes project directory' };
+		}
+
+		return {
+			ok: true,
+			fullPath,
+			normalizedRelative: this.normalizePath(rel),
+		};
+	}
+
+	public deleteFile(relativePath: string, pd: ProjectData): boolean {
+		try {
+			const resolved = this.resolveProjectFilePath(pd, relativePath);
+			if (!resolved.ok) {
+				console.log(`Error deleting file: ${resolved.error}`);
+				return false;
+			}
+
+			log(resolved.fullPath);
+
+			if (!this.fileSystemService.exists(resolved.fullPath)) {
+				console.log(`File does not exist: ${resolved.fullPath}`);
+				return false;
+			}
+
+			this.fileSystemService.deleteFile(resolved.fullPath);
+			this.watcherManager?.notifyFilesChangedIfWatched(resolved.normalizedRelative);
+
+			return true;
+		} catch (error) {
+			console.log(`Error deleting file: ${error}`);
+			return false;
+		}
 	}
 
 	private isEssentialFolder(relativeFolderPath: string): boolean {
@@ -91,65 +99,37 @@ export class ProjectFileManager {
 	}
 
 	public saveFile(
-		fileRelativePath: string,
+		relativePath: string,
 		content: string,
-		pd: ProjectData
+		pd: ProjectData,
+		options?: SaveFileOptions
 	): { success: boolean; error?: string } {
 		try {
-			const projectPath = this.fileSystemService.getProjectPath(pd);
-			const completePath = path.join(projectPath, fileRelativePath);
+			const resolved = this.resolveProjectFilePath(pd, relativePath);
+			if (!resolved.ok) {
+				return { success: false, error: resolved.error };
+			}
 
-			const dirPath = path.dirname(completePath);
+			const dirPath = path.dirname(resolved.fullPath);
 			if (!this.fileSystemService.exists(dirPath)) {
-				return { success: false, error: `Directory does not exist: ${dirPath}` };
-			}
-			const exists = this.fileSystemService.exists(completePath);
-			const shouldCompress = exists && this.fileSystemService.isCompressed(completePath);
-			let success = false;
-			if (shouldCompress) {
-				success = this.fileSystemService.saveCompressedFile(completePath, content);
-			} else {
-				success = this.fileSystemService.saveFile(completePath, content);
-			}
-
-			if (success) {
-				return { success: true };
-			} else {
-				return { success: false };
-			}
-		} catch (error) {
-			return { success: false, error: String(error) };
-		}
-	}
-
-	public saveFileCompletePath(
-		name: string,
-		completePath: string,
-		content: string
-	): { success: boolean; error?: string } {
-		try {
-			if (!this.fileSystemService.exists(completePath)) {
-				const parentDir = path.dirname(completePath);
-				if (!this.fileSystemService.exists(parentDir)) {
-					return { success: false, error: `Parent directory does not exist: ${parentDir}` };
-				}
-				const createResult = this.fileSystemService.createFolder(completePath);
-				if (!createResult.success) {
-					return { success: false, error: createResult.error };
+				if (options?.createDirs) {
+					const createResult = this.fileSystemService.createFolder(dirPath);
+					if (!createResult.success) {
+						return { success: false, error: createResult.error };
+					}
+				} else {
+					return { success: false, error: `Directory does not exist: ${dirPath}` };
 				}
 			}
 
-			if (name !== '') {
-				completePath = path.join(completePath, name);
-			}
+			const exists = this.fileSystemService.exists(resolved.fullPath);
+			const shouldCompress = exists && this.fileSystemService.isCompressed(resolved.fullPath);
+			const success = shouldCompress
+				? this.fileSystemService.saveCompressedFile(resolved.fullPath, content)
+				: this.fileSystemService.saveFile(resolved.fullPath, content);
 
-			if (this.fileSystemService.saveFile(completePath, content)) {
-				return { success: true };
-			} else {
-				return { success: false };
-			}
+			return success ? { success: true } : { success: false };
 		} catch (error) {
-			log('catch');
 			return { success: false, error: String(error) };
 		}
 	}
@@ -159,75 +139,51 @@ export class ProjectFileManager {
 	}
 
 	public getFile(
-		fileRelativePath: string,
-		folderPath: string,
+		relativePath: string,
 		pd: ProjectData
 	): { success: boolean; content?: ProjectFile; error?: string } {
 		try {
-			const projectPath = this.fileSystemService.getProjectPath(pd);
-			const completePath = path.join(projectPath, path.join(folderPath, fileRelativePath));
+			const resolved = this.resolveProjectFilePath(pd, relativePath);
+			if (!resolved.ok) {
+				return { success: false, error: resolved.error };
+			}
 
-			if (!this.fileSystemService.exists(completePath)) {
+			if (!this.fileSystemService.exists(resolved.fullPath)) {
 				return { success: false, error: 'File does not exist' };
 			}
 
-			if (this.fileSystemService.isDirectory(completePath)) {
+			if (this.fileSystemService.isDirectory(resolved.fullPath)) {
 				return { success: false, error: 'Path is a directory' };
 			}
 
-			const content = this.fileSystemService.isCompressed(completePath)
-				? this.fileSystemService.readCompressedFile(completePath)
-				: this.fileSystemService.readFile(completePath);
+			const content = this.fileSystemService.isCompressed(resolved.fullPath)
+				? this.fileSystemService.readCompressedFile(resolved.fullPath)
+				: this.fileSystemService.readFile(resolved.fullPath);
 
-			const relativeP = path.join(folderPath, fileRelativePath);
-			return { success: true, content: { relativePath: relativeP, content: content } };
+			return {
+				success: true,
+				content: { relativePath: resolved.normalizedRelative, content },
+			};
 		} catch (error) {
 			return { success: false, error: String(error) };
 		}
 	}
 
-	public getFileFullPath(completePath: string): {
-		success: boolean;
-		content?: string;
-		error?: string;
-	} {
+	public renameFile(relativePath: string, newFileName: string, pd: ProjectData): boolean {
 		try {
-			if (!this.fileSystemService.exists(completePath)) {
-				console.log(`File does not exist: ${completePath}`);
-				return { success: false, error: 'File does not exist' };
-			}
-
-			if (this.fileSystemService.isDirectory(completePath)) {
-				console.log(`Path is a directory, not a file: ${completePath}`);
-				return { success: false, error: 'Path is a directory' };
-			}
-
-			const cont = this.fileSystemService.readFile(completePath);
-
-			return { success: true, content: cont };
-		} catch (error) {
-			console.log(`Error getting file: ${error}`);
-			return { success: false, error: String(error) };
-		}
-	}
-
-	public renameFile(
-		oldFileRelativePath: string,
-		newFileName: string,
-		folderPath: string,
-		pd: ProjectData
-	): boolean {
-		try {
-			const projectPath = this.fileSystemService.getProjectPath(pd);
-			const oldCompletePath = path.join(projectPath, path.join(folderPath, oldFileRelativePath));
-
-			if (!this.fileSystemService.exists(oldCompletePath)) {
-				console.log(`File does not exist: ${oldCompletePath}`);
+			const resolved = this.resolveProjectFilePath(pd, relativePath);
+			if (!resolved.ok) {
+				console.log(`Error renaming file: ${resolved.error}`);
 				return false;
 			}
 
-			const directory = path.dirname(oldCompletePath);
-			const extension = path.extname(oldCompletePath);
+			if (!this.fileSystemService.exists(resolved.fullPath)) {
+				console.log(`File does not exist: ${resolved.fullPath}`);
+				return false;
+			}
+
+			const directory = path.dirname(resolved.fullPath);
+			const extension = path.extname(resolved.fullPath);
 			const newCompletePath = path.join(directory, newFileName + extension);
 
 			if (this.fileSystemService.exists(newCompletePath)) {
@@ -235,12 +191,12 @@ export class ProjectFileManager {
 				return false;
 			}
 
-			this.fileSystemService.renameFile(oldCompletePath, newCompletePath);
-			this.watcherManager?.notifyFilesChangedIfWatched(oldFileRelativePath);
+			this.fileSystemService.renameFile(resolved.fullPath, newCompletePath);
+			this.watcherManager?.notifyFilesChangedIfWatched(resolved.normalizedRelative);
 
 			return true;
 		} catch (error) {
-			console.log(`Error deleting file: ${error}`);
+			console.log(`Error renaming file: ${error}`);
 			return false;
 		}
 	}
@@ -280,9 +236,24 @@ export class ProjectFileManager {
 		}
 	}
 
-	public toRelativePath(absolutePath: string): { success: boolean; path?: string; error?: string } {
+	public toRelativePath(
+		absolutePath: string,
+		pd?: ProjectData
+	): { success: boolean; path?: string; error?: string } {
 		try {
-			const normalized = absolutePath.replace(/\\/g, '/');
+			if (pd) {
+				const projectPath = path.resolve(this.fileSystemService.getProjectPath(pd));
+				const targetPath = path.resolve(absolutePath);
+				const rel = path.relative(projectPath, targetPath);
+
+				if (rel.startsWith('..') || path.isAbsolute(rel)) {
+					return { success: false, error: 'Path is outside project directory' };
+				}
+
+				return { success: true, path: this.normalizePath(rel) };
+			}
+
+			const normalized = this.normalizePath(absolutePath);
 			const marker = 'resources/';
 			const idx = normalized.indexOf(marker);
 			if (idx === -1) {

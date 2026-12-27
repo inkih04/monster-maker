@@ -3,6 +3,7 @@ import { Code, Folder, Xmark } from 'iconoir-react';
 import { useCodeEditorStore } from '../CodeEditor/CodeEditorGState';
 import { useProjectStore } from '../Project/ProjectConfigGState';
 import { useFolderStore } from '../common/globalStores/useFolderStore';
+import { joinProjectPath } from '../common/utils/pathUtils';
 import './UiScriptPanel.css';
 
 const UiScriptPanel = () => {
@@ -65,8 +66,8 @@ const UiScriptPanel = () => {
 
 		if (!selectedFolder) return;
 
-		const finalPath = await window.api.pathUnion(selectedFolder.path, file.path);
-		updateScriptPath(finalPath ?? null);
+		const finalPath = joinProjectPath(selectedFolder.path, file.path);
+		updateScriptPath(finalPath || null);
 	};
 
 	const dragClass =
