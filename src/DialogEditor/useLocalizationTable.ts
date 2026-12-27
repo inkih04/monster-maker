@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { VisibilityState } from '@tanstack/react-table';
 import { useTranslation } from 'react-i18next';
 import { useLocalizationStore } from './LocalizationGState';
+import { joinProjectPath } from '../common/utils/pathUtils';
 import { useProjectStore } from '../Project/ProjectConfigGState';
 import { useEngineConfigStore } from '../Tagger/useEngineConfigStore';
 
@@ -87,7 +88,7 @@ export function useLocalizationTable() {
 
 	const renameLanguage = (oldLang: string, newLang: string) => {
 		if (!pd) return;
-		void storeRenameLanguage(oldLang, newLang, pd).then(async (result) => {
+		void storeRenameLanguage(oldLang, newLang, pd).then((result) => {
 			if (!result.success) {
 				alert(
 					t(
@@ -96,8 +97,7 @@ export function useLocalizationTable() {
 					)
 				);
 			} else {
-				let tagPath = await window.api.pathUnion('resources', '.locals');
-				tagPath = await window.api.pathUnion(tagPath, `${newLang}.local`);
+				const tagPath = joinProjectPath('resources', '.locals', `${newLang}.local`);
 
 				if (!oldLang.startsWith('new_')) {
 					removeTag(oldLang);

@@ -184,8 +184,6 @@ describe('useTagEntries', () => {
 	});
 
 	it('should handle file drop and update path', async () => {
-		mockPathUnion.mockResolvedValue('/root/folder/dropped_file.png');
-		
 		const { result } = renderHook(() => useTagEntries());
 		const entryId = result.current.entries[0].id;
 
@@ -203,9 +201,8 @@ describe('useTagEntries', () => {
 
 		expect(mockEvent.preventDefault).toHaveBeenCalled();
 		expect(mockEvent.stopPropagation).toHaveBeenCalled();
-		expect(mockPathUnion).toHaveBeenCalledWith('/root/folder', 'dropped_file.png');
-		expect(result.current.entries[0].path).toBe('/root/folder/dropped_file.png');
-		expect(mockSaveTags).toHaveBeenCalledWith(mockProject, { player: '/root/folder/dropped_file.png' });
+		expect(result.current.entries[0].path).toBe('root/folder/dropped_file.png');
+		expect(mockSaveTags).toHaveBeenCalledWith(mockProject, { player: 'root/folder/dropped_file.png' });
 		expect(result.current.dragOverId).toBeNull();
 	});
 });

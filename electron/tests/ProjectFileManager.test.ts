@@ -35,11 +35,11 @@ describe('ProjectFileManager', () => {
 		fs.rmSync(tempDir, { recursive: true, force: true });
 	});
 
-	it('saves and reads plain and compressed files', () => {
+	it('saves and reads plain and compressed files with unified relativePath', () => {
 		expect(manager.saveFile('resources/scripts/a.lua', 'return 1', pd)).toEqual({ success: true });
-		expect(manager.getFile('a.lua', 'resources/scripts', pd)).toEqual({
+		expect(manager.getFile('resources/scripts/a.lua', pd)).toEqual({
 			success: true,
-			content: { relativePath: path.join('resources/scripts', 'a.lua'), content: 'return 1' },
+			content: { relativePath: 'resources/scripts/a.lua', content: 'return 1' },
 		});
 
 		const mapPath = path.join(projectDir, 'resources', 'maps', 'data', 'level.map');
@@ -48,41 +48,47 @@ describe('ProjectFileManager', () => {
 			success: true,
 		});
 		expect(fs.readFileSync(mapPath)[0]).toBe(0x78);
-		expect(manager.getFile('level.map', 'resources/maps/data', pd)).toEqual({
+		expect(manager.getFile('resources/maps/data/level.map', pd)).toEqual({
 			success: true,
-			content: { relativePath: path.join('resources/maps/data', 'level.map'), content: '{"id":2}' },
+			content: { relativePath: 'resources/maps/data/level.map', content: '{"id":2}' },
 		});
 	});
 
-	it('handles saveFileCompletePath and getFileFullPath edge cases', () => {
-		const targetDir = path.join(projectDir, 'resources', 'newdir');
-		expect(manager.saveFileCompletePath('x.txt', targetDir, 'hello')).toEqual({ success: true });
-		expect(manager.getFileFullPath(path.join(targetDir, 'x.txt'))).toEqual({
+	it('supports createDirs option for missing parent and hidden directories', () => {
+		expect(
+			manager.saveFile('resources/ui/.menu/menu_HTML.rmli', '<rml/>', pd).success
+		).toBe(false);
+
+		expect(
+			manager.saveFile('resources/ui/.menu/menu_HTML.rmli', '<rml/>', pd, { createDirs: true })
+		).toEqual({ success: true });
+		expect(manager.getFile('resources/ui/.menu/menu_HTML.rmli', pd)).toEqual({
 			success: true,
-			content: 'hello',
-		});
-		expect(manager.getFileFullPath(targetDir)).toEqual({
-			success: false,
-			error: 'Path is a directory',
-		});
-		expect(manager.getFileFullPath(path.join(targetDir, 'missing.txt'))).toEqual({
-			success: false,
-			error: 'File does not exist',
+			content: { relativePath: 'resources/ui/.menu/menu_HTML.rmli', content: '<rml/>' },
 		});
 	});
 
-	it('renames and deletes files and notifies watcherManager', () => {
+	it('rejects path traversal escaping the project directory', () => {
+		expect(manager.getFile('../outside.txt', pd)).toEqual({
+			success: false,
+			error: 'Path escapes project directory',
+		});
+		expect(manager.saveFile('../../escape.txt', 'bad', pd, { createDirs: true })).toEqual({
+			success: false,
+			error: 'Path escapes project directory',
+		});
+		expect(manager.deleteFile('../outside.txt', pd)).toBe(false);
+		expect(manager.renameFile('../outside.txt', 'new', pd)).toBe(false);
+	});
+
+	it('renames and deletes files and notifies watcherManager with full relative path', () => {
 		manager.saveFile('resources/scripts/old.lua', 'code', pd);
-		expect(manager.renameFile('old.lua', 'new', 'resources/scripts', pd)).toBe(true);
-		expect(notifySpy).toHaveBeenCalledWith('old.lua');
+		expect(manager.renameFile('resources/scripts/old.lua', 'new', pd)).toBe(true);
+		expect(notifySpy).toHaveBeenCalledWith('resources/scripts/old.lua');
 
-		expect(manager.renameFile('missing.lua', 'x', 'resources/scripts', pd)).toBe(false);
-		expect(manager.deleteFile('new.lua', 'resources/scripts', pd)).toBe(true);
-		expect(notifySpy).toHaveBeenCalledWith('new.lua');
-
-		manager.saveFile('resources/scripts/full.lua', 'code', pd);
-		expect(manager.deleteFileFullPath('resources/scripts/full.lua', pd)).toBe(true);
-		expect(notifySpy).toHaveBeenCalledWith('resources/scripts/full.lua');
+		expect(manager.renameFile('resources/scripts/missing.lua', 'x', pd)).toBe(false);
+		expect(manager.deleteFile('resources/scripts/new.lua', pd)).toBe(true);
+		expect(notifySpy).toHaveBeenCalledWith('resources/scripts/new.lua');
 	});
 
 	it('protects essential folders from deletion and creates/deletes custom folders', () => {
@@ -121,6 +127,16 @@ describe('ProjectFileManager', () => {
 		expect(manager.toRelativePath('/tmp/other/file.txt')).toEqual({
 			success: false,
 			error: 'Path does not contain resources/',
+		});
+		expect(
+			manager.toRelativePath(path.join(projectDir, 'resources', 'scripts', 'hero.lua'), pd)
+		).toEqual({
+			success: true,
+			path: 'resources/scripts/hero.lua',
+		});
+		expect(manager.toRelativePath(path.join(tempDir, 'outside.txt'), pd)).toEqual({
+			success: false,
+			error: 'Path is outside project directory',
 		});
 	});
 });

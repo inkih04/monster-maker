@@ -3,6 +3,7 @@ import { useDialogueStore, registerDialogueSaveCallback, DialogueFileData } from
 import { useProjectStore } from '../Project/ProjectConfigGState';
 import { useFolderStore } from '../common/globalStores/useFolderStore';
 import { FileItem } from '../../global/types/fileItem';
+import { joinProjectPath } from '../common/utils/pathUtils';
 
 
 const SAVE_DEBOUNCE_MS = 600;
@@ -82,7 +83,8 @@ export function useDialogEditor() {
 			setError(null);
 
 			try {
-				const result = await window.api.getFile(file.path, selectedFolder.path, currentProject);
+				const relativePath = joinProjectPath(selectedFolder.path, file.path);
+				const result = await window.api.getFile(relativePath, currentProject);
 
 				if (!result.success || !result.content) {
 					setError(result.error ?? 'Failed to load dialogue file');
@@ -90,7 +92,6 @@ export function useDialogEditor() {
 				}
 
 				const parsed = JSON.parse(result.content.content) as DialogueFileData;
-				const relativePath = await window.api.pathUnion(selectedFolder.path, file.path);
 
 				loadDialogues(parsed.dialogues ?? [], relativePath, selectedFolder.path);
 			} catch (err) {

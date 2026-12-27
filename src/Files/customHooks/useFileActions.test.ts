@@ -137,7 +137,7 @@ describe('useFileActions', () => {
 			await result.current.handleConfirmDelete();
 		});
 
-		expect(mockApiDeleteFile).toHaveBeenCalledWith('test.map', '/proj/folder', expect.any(Object));
+		expect(mockApiDeleteFile).toHaveBeenCalledWith('proj/folder/test.map', expect.any(Object));
 		expect(mockMapStore.createMap).toHaveBeenCalled();
 		expect(mockNotifyFn).toHaveBeenCalled();
 		expect(result.current.fileToDelete).toBeNull();
@@ -190,12 +190,12 @@ describe('useFileActions', () => {
 
 		expect(mockEngineStore.changeCodeEditorMode).toHaveBeenCalledWith('single');
 		expect(mockEngineStore.changeEditorMode).toHaveBeenCalledWith('code');
-		expect(mockCodeEditorStore.setOpenFile).toHaveBeenCalledWith('/proj/folder/script.ts', 'console.log("test");');
+		expect(mockCodeEditorStore.setOpenFile).toHaveBeenCalledWith('proj/folder/script.ts', 'console.log("test");');
 	});
 
 	it('should open a ui file and fetch dependencies', async () => {
 		mockApiGetFile.mockImplementation(async (path) => {
-			if (path === 'ui.rmli') {
+			if (path === 'proj/folder/ui.rmli') {
 				return { success: true, content: { content: '{"htmlPath":"ui.html","cssPath":"ui.css","scriptPath":null}' } };
 			}
 			if (path === 'ui.html') {
@@ -217,7 +217,7 @@ describe('useFileActions', () => {
 		expect(mockEngineStore.changeEditorMode).toHaveBeenCalledWith('code');
 		expect(mockEngineStore.changeCodeEditorMode).toHaveBeenCalledWith('duo');
 		expect(mockCodeEditorStore.setOpenUiFile).toHaveBeenCalledWith(
-			'/proj/folder/ui.rmli',
+			'proj/folder/ui.rmli',
 			'ui.html',
 			'ui.css',
 			'<div></div>',
@@ -260,7 +260,7 @@ describe('useFileActions', () => {
 
 		expect(mockEngineStore.changeCodeEditorMode).toHaveBeenCalledWith(null);
 		expect(mockEngineStore.changeEditorMode).toHaveBeenCalledWith('map');
-		expect(mockApiDeleteFile).toHaveBeenCalledWith('test.ts', '/proj/folder', expect.any(Object));
+		expect(mockApiDeleteFile).toHaveBeenCalledWith('proj/folder/test.ts', expect.any(Object));
 	});
 
 	it('should delete a ui file and its hidden folder', async () => {
@@ -276,6 +276,6 @@ describe('useFileActions', () => {
 		});
 
 		expect(mockApiDeleteFolder).toHaveBeenCalled();
-		expect(mockApiDeleteFile).toHaveBeenCalledWith('menu.ui', '/proj/folder', expect.any(Object));
+		expect(mockApiDeleteFile).toHaveBeenCalledWith('proj/folder/menu.ui', expect.any(Object));
 	});
 });
