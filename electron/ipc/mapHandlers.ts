@@ -1,7 +1,14 @@
 import { ipcMain, dialog } from 'electron';
 import fs from 'fs';
+import type { ProjectData } from '../../global/types/projectData';
+import type { TileSetConfig } from '../../global/types/tileSetConfig';
+import { MapManager } from '../managers/MapManager';
+import { AtlasService } from '../managers/atlasService';
 
-export function setupMapHandlers(): void {
+export function setupMapHandlers(
+	mapManager: MapManager = new MapManager(),
+	atlasService: AtlasService = new AtlasService()
+): void {
 	ipcMain.handle('export-map', async (_event, mapData: string) => {
 		try {
 			const result = await dialog.showSaveDialog({
@@ -45,4 +52,37 @@ export function setupMapHandlers(): void {
 		}
 		return { success: false };
 	});
+
+	ipcMain.handle('config:compressAllMaps', async (_event, pd: ProjectData) => {
+		try {
+			return await mapManager.compressAllMaps(pd);
+		} catch (error) {
+			return { success: false, count: 0, error: String(error) };
+		}
+	});
+
+	ipcMain.handle('config:decompressAllMaps', async (_event, pd: ProjectData) => {
+		try {
+			return await mapManager.decompressAllMaps(pd);
+		} catch (error) {
+			return { success: false, count: 0, error: String(error) };
+		}
+	});
+
+	ipcMain.handle(
+		'config:splitTileset',
+		async (
+			_event,
+			imagePath: string,
+			configPath: string,
+			existingConfig: TileSetConfig,
+			maxGpuSize: number
+		) => {
+			try {
+				return atlasService.splitTileset(imagePath, configPath, existingConfig, maxGpuSize);
+			} catch (error) {
+				return { success: false, error: String(error) };
+			}
+		}
+	);
 }

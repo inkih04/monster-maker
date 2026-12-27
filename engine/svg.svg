@@ -1,0 +1,183 @@
+<svg viewBox="0 0 1100 780" xmlns="http://www.w3.org/2000/svg" font-family="Arial, sans-serif">
+
+        <!-- Background -->
+<rect width="1100" height="780" fill="#F8F9FA" rx="12"/>
+
+        <!-- Title -->
+<text x="550" y="38" text-anchor="middle" font-size="20" font-weight="bold" fill="#1A1A2E">MonsterMaker — Arquitectura del Sistema</text>
+<line x1="80" y1="50" x2="1020" y2="50" stroke="#CCCCCC" stroke-width="1.5"/>
+
+        <!-- ═══════════════════════════════════════════ -->
+        <!-- EDITOR ELECTRON — big container -->
+        <!-- ═══════════════════════════════════════════ -->
+<rect x="55" y="65" width="650" height="530" rx="10" fill="#EEF3FB" stroke="#4A7CCC" stroke-width="2"/>
+<rect x="55" y="65" width="650" height="32" rx="10" fill="#4A7CCC"/>
+<rect x="55" y="83" width="650" height="14" fill="#4A7CCC"/>
+<text x="380" y="86" text-anchor="middle" font-size="13" font-weight="bold" fill="white">EDITOR  —  Electron App</text>
+
+        <!-- ─── FRONTEND ─── -->
+<rect x="75" y="108" width="295" height="460" rx="8" fill="#D6E4F7" stroke="#4A7CCC" stroke-width="1.5"/>
+<rect x="75" y="108" width="295" height="26" rx="8" fill="#4A7CCC" opacity="0.75"/>
+<rect x="75" y="122" width="295" height="12" fill="#4A7CCC" opacity="0.75"/>
+<text x="222" y="125" text-anchor="middle" font-size="11" font-weight="bold" fill="white">FRONTEND  (React + TypeScript)</text>
+
+        <!-- Zustand -->
+<rect x="90" y="145" width="265" height="38" rx="6" fill="#FFFFFF" stroke="#7AAEE0" stroke-width="1.2"/>
+<text x="222" y="161" text-anchor="middle" font-size="10" font-weight="bold" fill="#2C5F9E">Zustand — Estado Global</text>
+<text x="222" y="175" text-anchor="middle" font-size="9" fill="#555">projectStore · editorStore · assetStore</text>
+
+        <!-- UI Panels -->
+<rect x="90" y="193" width="120" height="50" rx="5" fill="#FFFFFF" stroke="#7AAEE0" stroke-width="1.2"/>
+<text x="150" y="210" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#2C5F9E">Map Editor</text>
+<text x="150" y="223" text-anchor="middle" font-size="8.5" fill="#555">Tilemap Canvas</text>
+<text x="150" y="235" text-anchor="middle" font-size="8.5" fill="#555">Layer Manager</text>
+
+<rect x="220" y="193" width="120" height="50" rx="5" fill="#FFFFFF" stroke="#7AAEE0" stroke-width="1.2"/>
+<text x="280" y="210" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#2C5F9E">Asset Manager</text>
+<text x="280" y="223" text-anchor="middle" font-size="8.5" fill="#555">Tilesets / Sprites</text>
+<text x="280" y="235" text-anchor="middle" font-size="8.5" fill="#555">Animations</text>
+
+<rect x="90" y="253" width="120" height="50" rx="5" fill="#FFFFFF" stroke="#7AAEE0" stroke-width="1.2"/>
+<text x="150" y="270" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#2C5F9E">Event Editor</text>
+<text x="150" y="283" text-anchor="middle" font-size="8.5" fill="#555">Triggers / Scripts</text>
+<text x="150" y="295" text-anchor="middle" font-size="8.5" fill="#555">Entity Config</text>
+
+<rect x="220" y="253" width="120" height="50" rx="5" fill="#FFFFFF" stroke="#7AAEE0" stroke-width="1.2"/>
+<text x="280" y="270" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#2C5F9E">Preview Panel</text>
+<text x="280" y="283" text-anchor="middle" font-size="8.5" fill="#555">Sprite Preview</text>
+<text x="280" y="295" text-anchor="middle" font-size="8.5" fill="#555">Anim Preview</text>
+
+        <!-- IPC Bridge label -->
+<rect x="90" y="315" width="265" height="28" rx="5" fill="#FFF3CD" stroke="#F0AD4E" stroke-width="1.2"/>
+<text x="222" y="334" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#7D5A00">Electron IPC  (ipcRenderer ↔ ipcMain)</text>
+
+        <!-- Log Viewer -->
+<rect x="90" y="353" width="265" height="50" rx="5" fill="#FFFFFF" stroke="#7AAEE0" stroke-width="1.2"/>
+<text x="222" y="370" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#2C5F9E">Log Viewer</text>
+<text x="222" y="384" text-anchor="middle" font-size="8.5" fill="#555">Muestra stdout/stderr del motor</text>
+<text x="222" y="396" text-anchor="middle" font-size="8.5" fill="#555">en tiempo real</text>
+
+
+
+        <!-- ─── BACKEND NODE ─── -->
+<rect x="385" y="108" width="305" height="460" rx="8" fill="#FDEBD0" stroke="#E67E22" stroke-width="1.5"/>
+<rect x="385" y="108" width="305" height="26" rx="8" fill="#E67E22" opacity="0.85"/>
+<rect x="385" y="122" width="305" height="12" fill="#E67E22" opacity="0.85"/>
+<text x="537" y="125" text-anchor="middle" font-size="11" font-weight="bold" fill="white">BACKEND  (Node.js + TypeScript)</text>
+
+<rect x="400" y="145" width="275" height="38" rx="5" fill="#FFFFFF" stroke="#E8A96A" stroke-width="1.2"/>
+<text x="537" y="161" text-anchor="middle" font-size="10" font-weight="bold" fill="#8C4A0E">Electron Main Process</text>
+<text x="537" y="175" text-anchor="middle" font-size="9" fill="#555">Orquesta IPC, procesos y filesystem</text>
+
+<rect x="400" y="193" width="130" height="50" rx="5" fill="#FFFFFF" stroke="#E8A96A" stroke-width="1.2"/>
+<text x="465" y="210" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#8C4A0E">File Manager</text>
+<text x="465" y="224" text-anchor="middle" font-size="8.5" fill="#555">Leer/Escribir</text>
+<text x="465" y="236" text-anchor="middle" font-size="8.5" fill="#555">assets, JSON, Lua</text>
+
+<rect x="545" y="193" width="130" height="50" rx="5" fill="#FFFFFF" stroke="#E8A96A" stroke-width="1.2"/>
+<text x="610" y="210" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#8C4A0E">Project Manager</text>
+<text x="610" y="224" text-anchor="middle" font-size="8.5" fill="#555">Crear / abrir /</text>
+<text x="610" y="236" text-anchor="middle" font-size="8.5" fill="#555">guardar proyecto</text>
+
+<rect x="400" y="253" width="130" height="50" rx="5" fill="#FFFFFF" stroke="#E8A96A" stroke-width="1.2"/>
+<text x="465" y="270" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#8C4A0E">JSON Exporter</text>
+<text x="465" y="284" text-anchor="middle" font-size="8.5" fill="#555">maps.json</text>
+<text x="465" y="296" text-anchor="middle" font-size="8.5" fill="#555">entities / events</text>
+
+<rect x="545" y="253" width="130" height="50" rx="5" fill="#FFFFFF" stroke="#E8A96A" stroke-width="1.2"/>
+<text x="610" y="270" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#8C4A0E">Asset Copier</text>
+<text x="610" y="284" text-anchor="middle" font-size="8.5" fill="#555">Copia sprites /</text>
+<text x="610" y="296" text-anchor="middle" font-size="8.5" fill="#555">tilesets al engine</text>
+
+<rect x="400" y="313" width="130" height="50" rx="5" fill="#FFFFFF" stroke="#E8A96A" stroke-width="1.2"/>
+<text x="465" y="330" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#8C4A0E">Build Runner</text>
+<text x="465" y="344" text-anchor="middle" font-size="8.5" fill="#555">child_process</text>
+
+
+<rect x="545" y="313" width="130" height="50" rx="5" fill="#FFFFFF" stroke="#E8A96A" stroke-width="1.2"/>
+<text x="610" y="330" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#8C4A0E">Log Streamer</text>
+<text x="610" y="344" text-anchor="middle" font-size="8.5" fill="#555">Pipe stdout/stderr</text>
+<text x="610" y="356" text-anchor="middle" font-size="8.5" fill="#555">→ IPC → UI</text>
+
+        <!-- Project Folder -->
+<rect x="400" y="375" width="275" height="60" rx="5" fill="#FEF9E7" stroke="#F0AD4E" stroke-width="1.5"/>
+<text x="537" y="395" text-anchor="middle" font-size="10" font-weight="bold" fill="#7D5A00">📁  Project Folder  (disco del usuario)</text>
+<text x="537" y="411" text-anchor="middle" font-size="8.5" fill="#7D5A00">maps.json · entities.json · events.json</text>
+<text x="537" y="424" text-anchor="middle" font-size="8.5" fill="#7D5A00">scripts/*.lua · assets/ (sprites, tilesets)</text>
+
+<rect x="400" y="447" width="275" height="30" rx="5" fill="#E8F5E9" stroke="#5CB85C" stroke-width="1.2"/>
+<text x="537" y="467" text-anchor="middle" font-size="9" font-weight="bold" fill="#2D6A2D">TypeScript Compiler + ESLint + Vitest (unit)</text>
+
+        <!-- ═══════════════════════════════════════════ -->
+        <!-- GAME ENGINE -->
+        <!-- ═══════════════════════════════════════════ -->
+<rect x="740" y="65" width="320" height="530" rx="10" fill="#EAF5EA" stroke="#27AE60" stroke-width="2"/>
+<rect x="740" y="65" width="320" height="32" rx="10" fill="#27AE60"/>
+<rect x="740" y="83" width="320" height="14" fill="#27AE60"/>
+<text x="900" y="86" text-anchor="middle" font-size="13" font-weight="bold" fill="white">GAME ENGINE  (C++17 / OpenGL)</text>
+
+<rect x="758" y="108" width="284" height="38" rx="5" fill="#FFFFFF" stroke="#6DC36D" stroke-width="1.2"/>
+<text x="900" y="124" text-anchor="middle" font-size="10" font-weight="bold" fill="#1A6B2A">Game Loop</text>
+<text x="900" y="138" text-anchor="middle" font-size="8.5" fill="#555">Init → Update → Render → Cleanup</text>
+
+<rect x="758" y="156" width="135" height="50" rx="5" fill="#FFFFFF" stroke="#6DC36D" stroke-width="1.2"/>
+<text x="825" y="172" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#1A6B2A">Renderer</text>
+<text x="825" y="186" text-anchor="middle" font-size="8.5" fill="#555">OpenGL 2D</text>
+<text x="825" y="198" text-anchor="middle" font-size="8.5" fill="#555">Sprites / Tilemaps</text>
+
+<rect x="903" y="156" width="135" height="50" rx="5" fill="#FFFFFF" stroke="#6DC36D" stroke-width="1.2"/>
+<text x="970" y="172" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#1A6B2A">Resource Loader</text>
+<text x="970" y="186" text-anchor="middle" font-size="8.5" fill="#555">Lee JSONs</text>
+<text x="970" y="198" text-anchor="middle" font-size="8.5" fill="#555">y assets del editor</text>
+
+<rect x="758" y="216" width="135" height="50" rx="5" fill="#FFFFFF" stroke="#6DC36D" stroke-width="1.2"/>
+<text x="825" y="232" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#1A6B2A">Entity System</text>
+<text x="825" y="246" text-anchor="middle" font-size="8.5" fill="#555">Player / NPCs</text>
+<text x="825" y="258" text-anchor="middle" font-size="8.5" fill="#555">Componentes</text>
+
+<rect x="903" y="216" width="135" height="50" rx="5" fill="#FFFFFF" stroke="#6DC36D" stroke-width="1.2"/>
+<text x="970" y="232" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#1A6B2A">Collision</text>
+<text x="970" y="246" text-anchor="middle" font-size="8.5" fill="#555">Tiles especiales</text>
+<text x="970" y="258" text-anchor="middle" font-size="8.5" fill="#555">Triggers </text>
+
+<rect x="758" y="276" width="135" height="50" rx="5" fill="#FFFFFF" stroke="#6DC36D" stroke-width="1.2"/>
+<text x="825" y="292" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#1A6B2A">Lua Scripting</text>
+<text x="825" y="306" text-anchor="middle" font-size="8.5" fill="#555">sol2 binding</text>
+<text x="825" y="318" text-anchor="middle" font-size="8.5" fill="#555">Events / lógica</text>
+
+<rect x="903" y="276" width="135" height="50" rx="5" fill="#FFFFFF" stroke="#6DC36D" stroke-width="1.2"/>
+<text x="970" y="292" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#1A6B2A">RmlUI</text>
+<text x="970" y="306" text-anchor="middle" font-size="8.5" fill="#555">HUD in-game</text>
+<text x="970" y="318" text-anchor="middle" font-size="8.5" fill="#555">Menus / diálogos</text>
+
+<rect x="758" y="336" width="284" height="38" rx="5" fill="#FFFFFF" stroke="#6DC36D" stroke-width="1.2"/>
+<text x="900" y="352" text-anchor="middle" font-size="10" font-weight="bold" fill="#1A6B2A">Build System</text>
+<text x="900" y="366" text-anchor="middle" font-size="8.5" fill="#555">CMake + vcpkg  →  Binario estático (.exe)</text>
+
+<rect x="758" y="384" width="284" height="38" rx="5" fill="#FEF9E7" stroke="#F0AD4E" stroke-width="1.5"/>
+<text x="900" y="400" text-anchor="middle" font-size="10" font-weight="bold" fill="#7D5A00">stdout / stderr  (logs de ejecución)</text>
+<text x="900" y="414" text-anchor="middle" font-size="8.5" fill="#7D5A00">Capturado por Log Streamer del backend</text>
+
+<rect x="758" y="432" width="284" height="40" rx="5" fill="#D4EFDF" stroke="#27AE60" stroke-width="1.5"/>
+<text x="900" y="450" text-anchor="middle" font-size="10" font-weight="bold" fill="#1A6B2A">🎮  Juego Final  (.exe jugable)</text>
+<text x="900" y="464" text-anchor="middle" font-size="8.5" fill="#1A6B2A">Binario autónomo distribuible</text>
+
+        <!-- ═══════════════════════════════════════════ -->
+        <!-- ONLY ARROW: Frontend ↔ Backend (IPC) -->
+        <!-- ═══════════════════════════════════════════ -->
+<line x1="370" y1="329" x2="383" y2="329" stroke="#F0AD4E" stroke-width="2" marker-end="url(#arrOrange)" marker-start="url(#arrOrangeR)"/>
+
+        <!-- Backend → Project Folder (internal) -->
+<line x1="537" y1="363" x2="537" y2="375" stroke="#E67E22" stroke-width="2" marker-end="url(#arrOrange)"/>
+
+
+
+<defs>
+<marker id="arrOrange" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+    <path d="M0,0 L0,6 L8,3 z" fill="#E67E22"/>
+</marker>
+<marker id="arrOrangeR" markerWidth="8" markerHeight="8" refX="2" refY="3" orient="auto-start-reverse">
+    <path d="M0,3 L8,0 L8,6 z" fill="#F0AD4E"/>
+</marker>
+</defs>
+        </svg>

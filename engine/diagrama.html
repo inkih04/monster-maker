@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diagrama ECS</title>
+    <style>
+        /* El fondo del body es transparente para que puedas capturarlo
+           o usarlo directamente sobre cualquier fondo sin problemas */
+        body {
+            margin: 0;
+            padding: 40px;
+            background-color: transparent;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Contenedor de la tabla */
+        .ecs-table {
+            border-collapse: collapse;
+            position: relative;
+        }
+
+        /* Estilo general de las celdas */
+        .ecs-table th, .ecs-table td {
+            padding: 0;
+            margin: 0;
+            border: none;
+        }
+
+        /* Columnas de Componentes (las verticales que sobresalen) */
+        .component-col {
+            border: 2px solid #333333;
+            background-color: transparent;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Cabeceras de los Componentes */
+        .component-header {
+            padding: 15px 25px;
+            text-align: center;
+        }
+
+        .component-box {
+            border: 1px solid #333333;
+            padding: 10px 15px;
+            font-weight: bold;
+            font-size: 14px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            color: #222222;
+            background-color: #ffffff;
+        }
+
+        /* Filas de Entidades (las horizontales de colores) */
+        .entity-row-1 { background-color: rgba(254, 243, 199, 0.95); } /* Amarillo */
+        .entity-row-2 { background-color: rgba(219, 234, 254, 0.95); } /* Azul */
+        .entity-row-3 { background-color: rgba(255, 237, 213, 0.95); } /* Naranja/Rosa */
+
+        /* Caja de la Entidad (columna izquierda) */
+        .entity-header {
+            padding: 20px 30px;
+        }
+
+        .entity-box {
+            border: 1px solid #333333;
+            padding: 12px 24px;
+            font-weight: bold;
+            font-size: 14px;
+            text-transform: uppercase;
+            color: #222222;
+            background-color: #ffffff;
+            text-align: center;
+            box-shadow: 2px 2px 0px rgba(0,0,0,0.1);
+        }
+
+        /* Celdas de intersección */
+        .cell-content {
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: #333333;
+        }
+
+        /* Corrección de bordes para el efecto de rejilla superpuesta */
+        .ecs-table td {
+            border-bottom: 2px solid #333333;
+        }
+        .ecs-table tr:first-child td {
+            border-top: 2px solid #333333;
+        }
+        .ecs-table td:first-child {
+            border-left: 2px solid #333333;
+            border-bottom: none !important;
+        }
+        .ecs-table tr:first-child td:first-child {
+            border-top: none !important;
+        }
+    </style>
+</head>
+<body>
+
+<table class="ecs-table">
+    <thead>
+    <tr>
+        <!-- Esquina superior izquierda vacía -->
+        <th></th>
+        <th class="component-col">
+            <div class="component-header">
+                <div class="component-box">Position Component</div>
+            </div>
+        </th>
+        <th class="component-col">
+            <div class="component-header">
+                <div class="component-header-pad">
+                    <div class="component-box">Health Component</div>
+                </div>
+            </div>
+        </th>
+        <th class="component-col">
+            <div class="component-header">
+                <div class="component-box">Physics Component</div>
+            </div>
+        </th>
+    </tr>
+    </thead>
+    <tbody>
+    <!-- ENTIDAD 1 -->
+    <tr class="entity-row-1">
+        <td class="entity-header">
+            <div class="entity-box">Entity 1</div>
+        </td>
+        <td class="component-col"><div class="cell-content">✓</div></td>
+        <td class="component-col"><div class="cell-content">✕</div></td>
+        <td class="component-col"><div class="cell-content">✕</div></td>
+    </tr>
+    <!-- ENTIDAD 2 -->
+    <tr class="entity-row-2">
+        <td class="entity-header">
+            <div class="entity-box">Entity 2</div>
+        </td>
+        <td class="component-col"><div class="cell-content">✕</div></td>
+        <td class="component-col"><div class="cell-content">✕</div></td>
+        <td class="component-col"><div class="cell-content"></div></td>
+    </tr>
+    <!-- ENTIDAD 3 -->
+    <tr class="entity-row-3">
+        <td class="entity-header">
+            <div class="entity-box">Entity 3</div>
+        </td>
+        <td class="component-col"><div class="cell-content"></div></td>
+        <td class="component-col"><div class="cell-content">✕</div></td>
+        <td class="component-col"><div class="cell-content"></div></td>
+    </tr>
+    </tbody>
+</table>
+
+</body>
+</html>
