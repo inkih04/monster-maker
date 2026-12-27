@@ -141,6 +141,28 @@ export function setupFileHandlers(
 	);
 
 	ipcMain.handle(
+		'config:copyExternalFile',
+		async (
+			_event,
+			sourceAbsolutePath: string,
+			destFolderRelativePath: string,
+			newFileName: string,
+			pd: ProjectData
+		) => {
+			try {
+				return fileManager.copyExternalFile(
+					sourceAbsolutePath,
+					destFolderRelativePath,
+					newFileName,
+					pd
+				);
+			} catch (error) {
+				return { success: false, error: String(error) };
+			}
+		}
+	);
+
+	ipcMain.handle(
 		'config:createFolder',
 		async (_event, folderNode: FolderNode, newFolderName: string, pd: ProjectData) => {
 			try {

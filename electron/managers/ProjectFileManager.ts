@@ -5,9 +5,18 @@ import { ProjectFile } from '../../global/types/projectFile';
 import FolderNode from '../../global/types/folderNode';
 import { FileSystemService } from './FileSystemService';
 import { ProjectWatcherManager } from './ProjectWatcherManager';
+import checkInvalidChars from '../../global/checks/checkInvalidChars';
 
 export interface SaveFileOptions {
 	createDirs?: boolean;
+}
+
+export interface CopyExternalFileResult {
+	success: boolean;
+	relativePath?: string;
+	fileName?: string;
+	error?: string;
+	errorCode?: 'FILE_EXISTS' | 'SOURCE_NOT_FOUND' | 'INVALID_NAME';
 }
 
 type ResolvedProjectPath =
@@ -198,6 +207,77 @@ export class ProjectFileManager {
 		} catch (error) {
 			console.log(`Error renaming file: ${error}`);
 			return false;
+		}
+	}
+
+	public copyExternalFile(
+		sourceAbsolutePath: string,
+		destFolderRelativePath: string,
+		newFileName: string,
+		pd: ProjectData
+	): CopyExternalFileResult {
+		try {
+			if (
+				!sourceAbsolutePath ||
+				!this.fileSystemService.exists(sourceAbsolutePath) ||
+				this.fileSystemService.isDirectory(sourceAbsolutePath)
+			) {
+				return {
+					success: false,
+					error: 'Source file does not exist',
+					errorCode: 'SOURCE_NOT_FOUND',
+				};
+			}
+
+			const trimmedName = newFileName.trim();
+			if (!trimmedName || !checkInvalidChars(trimmedName)) {
+				return {
+					success: false,
+					error: 'Invalid file name',
+					errorCode: 'INVALID_NAME',
+				};
+			}
+
+			const sourceExt = path.extname(sourceAbsolutePath);
+			const finalFileName =
+				sourceExt && !trimmedName.toLowerCase().endsWith(sourceExt.toLowerCase())
+					? trimmedName + sourceExt
+					: trimmedName;
+
+			const normalizedDestFolder = this.normalizePath(destFolderRelativePath);
+			const destRelativePath = path.posix.join(normalizedDestFolder, finalFileName);
+			const resolved = this.resolveProjectFilePath(pd, destRelativePath);
+			if (!resolved.ok) {
+				return { success: false, error: resolved.error, errorCode: 'INVALID_NAME' };
+			}
+
+			const parentDir = path.dirname(resolved.fullPath);
+			if (!this.fileSystemService.exists(parentDir)) {
+				return { success: false, error: `Directory does not exist: ${parentDir}` };
+			}
+
+			if (this.fileSystemService.exists(resolved.fullPath)) {
+				return {
+					success: false,
+					error: 'File already exists',
+					errorCode: 'FILE_EXISTS',
+				};
+			}
+
+			const copied = this.fileSystemService.copyFile(sourceAbsolutePath, resolved.fullPath);
+			if (!copied) {
+				return { success: false, error: 'Failed to copy file' };
+			}
+
+			this.watcherManager?.notifyFilesChangedIfWatched(resolved.normalizedRelative);
+
+			return {
+				success: true,
+				relativePath: resolved.normalizedRelative,
+				fileName: finalFileName,
+			};
+		} catch (error) {
+			return { success: false, error: String(error) };
 		}
 	}
 

@@ -101,7 +101,7 @@ function invoke<T = unknown>(channel: string, ...args: unknown[]): Promise<T> {
 	return Promise.resolve(handler({}, ...args) as T);
 }
 
-describe('Electron Backend IPC Contract Tests (all 37 channels)', () => {
+describe('Electron Backend IPC Contract Tests (all 38 channels)', () => {
 	let tempRoot: string;
 	let projectsRoot: string;
 	let mockSend: ReturnType<typeof vi.fn>;
@@ -164,7 +164,7 @@ describe('Electron Backend IPC Contract Tests (all 37 channels)', () => {
 		vi.restoreAllMocks();
 	});
 
-	it('registers all 37 expected IPC channels', () => {
+	it('registers all 38 expected IPC channels', () => {
 		const expectedChannels = [
 			'config:getAll',
 			'config:add',
@@ -186,6 +186,7 @@ describe('Electron Backend IPC Contract Tests (all 37 channels)', () => {
 			'config:renameFile',
 			'config:getFile',
 			'config:saveFile',
+			'config:copyExternalFile',
 			'config:createFolder',
 			'config:runEngine',
 			'config:stopEngine',
@@ -205,7 +206,7 @@ describe('Electron Backend IPC Contract Tests (all 37 channels)', () => {
 			'save-image',
 		];
 
-		expect(mocks.handlers.size).toBe(37);
+		expect(mocks.handlers.size).toBe(38);
 		for (const channel of expectedChannels) {
 			expect(mocks.handlers.has(channel)).toBe(true);
 		}
@@ -622,6 +623,19 @@ describe('Electron Backend IPC Contract Tests (all 37 channels)', () => {
 				success: true,
 			});
 			expect(mockSend).toHaveBeenCalledWith('files-changed', expect.any(Array));
+
+			// copyExternalFile copies file into watched subfolder and emits files-changed
+			const externalSrc = path.join(tempRoot, 'imported.lua');
+			fs.writeFileSync(externalSrc, 'return 42', 'utf-8');
+			mockSend.mockClear();
+			expect(
+				await invoke('config:copyExternalFile', externalSrc, 'resources/scripts', 'copied', pd)
+			).toEqual({
+				success: true,
+				relativePath: 'resources/scripts/copied.lua',
+				fileName: 'copied.lua',
+			});
+			expect(mockSend).toHaveBeenCalledWith('files-changed', expect.arrayContaining(['copied.lua']));
 
 			expect(await invoke('config:stopWatchingFiles')).toEqual({ success: true });
 			expect(watcherInstances[1].close).toHaveBeenCalledTimes(1);
