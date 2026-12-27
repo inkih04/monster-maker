@@ -95,6 +95,19 @@ contextBridge.exposeInMainWorld('api', {
 		pd: ProjectData,
 		options?: { createDirs?: boolean }
 	) => ipcRenderer.invoke('config:saveFile', relativePath, content, pd, options),
+	copyExternalFile: (
+		sourceAbsolutePath: string,
+		destFolderRelativePath: string,
+		newFileName: string,
+		pd: ProjectData
+	) =>
+		ipcRenderer.invoke(
+			'config:copyExternalFile',
+			sourceAbsolutePath,
+			destFolderRelativePath,
+			newFileName,
+			pd
+		),
 
 	saveLanguage: (lng: string) => ipcRenderer.invoke('config:saveLanguage', lng),
 

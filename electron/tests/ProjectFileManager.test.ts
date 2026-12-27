@@ -139,4 +139,71 @@ describe('ProjectFileManager', () => {
 			error: 'Path is outside project directory',
 		});
 	});
+
+	it('copyExternalFile copies text and binary files, preserves extension, prevents overwrite, and notifies watcher', () => {
+		const externalDir = path.join(tempDir, 'external');
+		fs.mkdirSync(externalDir, { recursive: true });
+		const binarySrc = path.join(externalDir, 'sprite.png');
+		const binaryData = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+		fs.writeFileSync(binarySrc, binaryData);
+
+		const textSrc = path.join(externalDir, 'notes.txt');
+		fs.writeFileSync(textSrc, 'hello world', 'utf-8');
+
+		// Copies binary preserving extension automatically
+		const res1 = manager.copyExternalFile(binarySrc, 'resources/scripts', 'hero', pd);
+		expect(res1).toEqual({
+			success: true,
+			relativePath: 'resources/scripts/hero.png',
+			fileName: 'hero.png',
+		});
+		expect(fs.readFileSync(path.join(projectDir, 'resources', 'scripts', 'hero.png'))).toEqual(
+			binaryData
+		);
+		expect(notifySpy).toHaveBeenCalledWith('resources/scripts/hero.png');
+
+		// Does not double extension when user already typed it
+		const res2 = manager.copyExternalFile(textSrc, 'resources/scripts', 'readme.txt', pd);
+		expect(res2).toEqual({
+			success: true,
+			relativePath: 'resources/scripts/readme.txt',
+			fileName: 'readme.txt',
+		});
+		expect(
+			fs.readFileSync(path.join(projectDir, 'resources', 'scripts', 'readme.txt'), 'utf-8')
+		).toBe('hello world');
+
+		// Rejects overwriting existing file
+		expect(manager.copyExternalFile(binarySrc, 'resources/scripts', 'hero', pd)).toEqual({
+			success: false,
+			error: 'File already exists',
+			errorCode: 'FILE_EXISTS',
+		});
+
+		// Rejects missing source or directory source
+		expect(
+			manager.copyExternalFile(path.join(externalDir, 'missing.png'), 'resources/scripts', 'x', pd)
+		).toEqual({
+			success: false,
+			error: 'Source file does not exist',
+			errorCode: 'SOURCE_NOT_FOUND',
+		});
+		expect(manager.copyExternalFile(externalDir, 'resources/scripts', 'dir', pd)).toEqual({
+			success: false,
+			error: 'Source file does not exist',
+			errorCode: 'SOURCE_NOT_FOUND',
+		});
+
+		// Rejects invalid name / traversal
+		expect(manager.copyExternalFile(textSrc, 'resources/scripts', '../escape', pd)).toEqual({
+			success: false,
+			error: 'Invalid file name',
+			errorCode: 'INVALID_NAME',
+		});
+		expect(manager.copyExternalFile(textSrc, '../../outside', 'safe', pd)).toEqual({
+			success: false,
+			error: 'Path escapes project directory',
+			errorCode: 'INVALID_NAME',
+		});
+	});
 });

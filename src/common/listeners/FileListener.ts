@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useFileToBeCreatedStore } from '../globalStores/useFileToBeCreated';
+import { useAddFileStore } from '../globalStores/useAddFileStore';
 import { useMapStore } from '../../Map/MapGState';
 import { useProjectStore } from '../../Project/ProjectConfigGState';
 import { useFolderStore } from '../globalStores/useFolderStore';
@@ -132,9 +133,8 @@ export function FileListener() {
 		});
 
 		const cleanupAdd = window.api.onAddNewFile(() => {
-			setFileExtension('');
-			setContent('');
-			openFileCreation(true);
+			if (!currentProject || !useFolderStore.getState().selectedFolder) return;
+			useAddFileStore.getState().open();
 		});
 
 		const cleanupSave = window.api.onSaveFile(async () => {

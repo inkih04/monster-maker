@@ -10,6 +10,7 @@ import { useTileSetStore } from '../../Tileset/TileSetGState';
 import { useEngineStore } from '../../ToolBar/EngineGState';
 import { useCodeEditorStore } from '../../CodeEditor/CodeEditorGState';
 import { useNotify } from '../components/toast/ToastContext';
+import { useAddFileStore } from '../globalStores/useAddFileStore';
 
 vi.mock('../globalStores/useFileToBeCreated', () => ({ useFileToBeCreatedStore: vi.fn() }));
 vi.mock('../../Map/MapGState', () => ({ useMapStore: vi.fn() }));
@@ -21,6 +22,7 @@ vi.mock('../../CodeEditor/CodeEditorGState', () => ({ useCodeEditorStore: vi.fn(
 vi.mock('../components/toast/ToastContext', () => ({ useNotify: vi.fn() }));
 
 let onSaveCallback: (() => Promise<void> | void) | null = null;
+let onAddNewFileCallback: (() => void) | null = null;
 const noopUnsub = () => () => {};
 const mockSaveFile = vi.fn();
 
@@ -30,7 +32,12 @@ const mockSaveFile = vi.fn();
 	onCompressMapsRequest: noopUnsub,
 	onDecompressMapsRequest: noopUnsub,
 	onCreateNewFile: noopUnsub,
-	onAddNewFile: noopUnsub,
+	onAddNewFile: vi.fn((cb: () => void) => {
+		onAddNewFileCallback = cb;
+		return () => {
+			onAddNewFileCallback = null;
+		};
+	}),
 	onCloseProject: noopUnsub,
 	onSaveFile: vi.fn((cb: () => Promise<void> | void) => {
 		onSaveCallback = cb;
@@ -60,6 +67,8 @@ describe('FileListener onSaveFile (baseline)', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		onSaveCallback = null;
+		onAddNewFileCallback = null;
+		useAddFileStore.getState().close();
 		engineState.editorMode = 'map';
 		engineState.codeEditorMode = null;
 		codeState.openFile = null;
@@ -70,6 +79,9 @@ describe('FileListener onSaveFile (baseline)', () => {
 			sel({ currentProject: project, reset: vi.fn() })
 		);
 		(useFolderStore as any).mockImplementation((sel: any) => sel({ reset: vi.fn() }));
+		(useFolderStore as any).getState = vi.fn(() => ({
+			selectedFolder: { name: 'scripts', path: 'resources/scripts' },
+		}));
 		(useTileSetStore as any).mockImplementation((sel: any) => sel({ reset: vi.fn() }));
 		(useFileToBeCreatedStore as any).mockImplementation((sel: any) =>
 			sel({ setOpen: mockSetOpen, setExtension: mockSetExtension, setContent: mockSetContent })
@@ -154,5 +166,16 @@ describe('FileListener onSaveFile (baseline)', () => {
 			project
 		);
 		expect(mockMarkUiSaved).toHaveBeenCalledTimes(1);
+	});
+
+	it('opens AddFile store (and not CreateFile store) on add-new-file event', () => {
+		render(<FileListener />);
+
+		act(() => {
+			onAddNewFileCallback?.();
+		});
+
+		expect(useAddFileStore.getState().isOpen).toBe(true);
+		expect(mockSetOpen).not.toHaveBeenCalled();
 	});
 });
