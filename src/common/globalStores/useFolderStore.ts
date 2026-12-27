@@ -5,6 +5,9 @@ interface FolderStore {
 	selectedFolder: FolderNode | null;
 	setSelectedFolder: (folder: FolderNode | null) => void;
 
+	focusedFilePath: string | null;
+	setFocusedFilePath: (filePath: string | null) => void;
+
 	creatingFolderUnder: FolderNode | null;
 	setCreatingFolderUnder: (folder: FolderNode | null) => void;
 
@@ -15,10 +18,13 @@ interface FolderStore {
 
 export const useFolderStore = create<FolderStore>((set) => ({
 	selectedFolder: null,
-	setSelectedFolder: (folder) => set({ selectedFolder: folder }),
+	setSelectedFolder: (folder) => set({ selectedFolder: folder, focusedFilePath: null }),
+
+	focusedFilePath: null,
+	setFocusedFilePath: (filePath) => set({ focusedFilePath: filePath }),
 
 	reset: () => {
-		set({ selectedFolder: null });
+		set({ selectedFolder: null, focusedFilePath: null });
 	},
 
 	creatingFolderUnder: null,

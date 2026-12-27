@@ -22,6 +22,7 @@ vi.mock('../Project/ModalProject', () => ({ default: () => <div data-testid="mod
 vi.mock('../Files/FolderTree', () => ({ default: () => <div data-testid="folder-tree" /> }));
 vi.mock('../Files/FileList', () => ({ default: () => <div data-testid="file-list" /> }));
 vi.mock('../common/components/createFile/CreateFile', () => ({ default: () => <div data-testid="create-file" /> }));
+vi.mock('../common/components/addFile/AddFile', () => ({ default: () => <div data-testid="add-file" /> }));
 vi.mock('../Entity/Entity', () => ({ default: () => <div data-testid="entity" /> }));
 vi.mock('../DebugTerminal/DebugTerminal', () => ({ default: () => <div data-testid="debug-terminal" /> }));
 vi.mock('../Tagger/Tagger', () => ({ default: () => <div data-testid="tagger" /> }));

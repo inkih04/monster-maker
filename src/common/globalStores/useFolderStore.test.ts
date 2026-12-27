@@ -54,4 +54,19 @@ describe('useFolderStore', () => {
 		store.setSelectedFolder(null);
 		expect(store.selectedFolder).toBe(null);
 	});
+
+	it('should manage focusedFilePath and clear it on folder change or reset', () => {
+		const store = useFolderStore.getState();
+		expect(store.focusedFilePath).toBe(null);
+
+		store.setFocusedFilePath('hero.png');
+		expect(useFolderStore.getState().focusedFilePath).toBe('hero.png');
+
+		store.setSelectedFolder(mockFolder);
+		expect(useFolderStore.getState().focusedFilePath).toBe(null);
+
+		store.setFocusedFilePath('enemy.png');
+		store.reset();
+		expect(useFolderStore.getState().focusedFilePath).toBe(null);
+	});
 });

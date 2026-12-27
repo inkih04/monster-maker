@@ -78,6 +78,19 @@ declare global {
 				options?: { createDirs?: boolean }
 			) => Promise<{ success: boolean; error?: string }>;
 
+			copyExternalFile: (
+				sourceAbsolutePath: string,
+				destFolderRelativePath: string,
+				newFileName: string,
+				pd: ProjectData
+			) => Promise<{
+				success: boolean;
+				relativePath?: string;
+				fileName?: string;
+				error?: string;
+				errorCode?: 'FILE_EXISTS' | 'SOURCE_NOT_FOUND' | 'INVALID_NAME';
+			}>;
+
 			onCreateNewFile: (
 				callback: (fileType: 'map' | 'prefab' | 'script' | 'ui' | 'dialog' | 'data') => void
 			) => () => void;
