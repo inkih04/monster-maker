@@ -1,0 +1,71 @@
+import { ipcMain } from 'electron';
+import type { ProjectData } from '../../global/types/projectData';
+import type { GameConfig } from '../../global/types/engineConfig';
+import { EngineConfigManager } from '../managers/EngineConfigManager';
+import { EngineProcessManager } from '../managers/EngineProcessManager';
+
+export function setupEngineHandlers(
+	engineConfigManager: EngineConfigManager,
+	engineProcessManager: EngineProcessManager
+): void {
+	ipcMain.handle('config:runEngine', async (_event, pd: ProjectData, mapPath?: string) => {
+		try {
+			return engineProcessManager.runEngine(pd, mapPath);
+		} catch (error) {
+			return { success: false, error: String(error) };
+		}
+	});
+
+	ipcMain.handle('config:stopEngine', async () => {
+		try {
+			return engineProcessManager.stopEngine();
+		} catch (error) {
+			return { success: false, error: String(error) };
+		}
+	});
+
+	ipcMain.handle('config:sendEngineCommand', (_event, command: 'PAUSE' | 'RESUME') =>
+		engineProcessManager.sendEngineCommand(command)
+	);
+
+	ipcMain.handle('config:getEngineConfig', async (_event, pd: ProjectData) => {
+		try {
+			return engineConfigManager.getEngineConfig(pd);
+		} catch (error) {
+			return { success: false, error: String(error) };
+		}
+	});
+
+	ipcMain.handle(
+		'config:updateShaders',
+		async (_event, pd: ProjectData, shaders: Record<string, number>) => {
+			try {
+				return engineConfigManager.updateShaders(pd, shaders);
+			} catch (error) {
+				return { success: false, error: String(error) };
+			}
+		}
+	);
+
+	ipcMain.handle(
+		'config:updateTags',
+		async (_event, pd: ProjectData, tags: Record<string, string>) => {
+			try {
+				return engineConfigManager.updateTags(pd, tags);
+			} catch (error) {
+				return { success: false, error: String(error) };
+			}
+		}
+	);
+
+	ipcMain.handle(
+		'config:updateGameConfig',
+		async (_event, pd: ProjectData, gameConfig: GameConfig) => {
+			try {
+				return engineConfigManager.updateGameConfig(pd, gameConfig);
+			} catch (error) {
+				return { success: false, error: String(error) };
+			}
+		}
+	);
+}
