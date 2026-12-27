@@ -4,6 +4,7 @@ import { Layer } from '../../../domain/ecs/layer';
 import { useMapStore } from '../../../Map/MapGState';
 import { useProjectStore } from '../../../Project/ProjectConfigGState';
 import { useFolderStore } from '../../../common/globalStores/useFolderStore';
+import { joinProjectPath } from '../../../common/utils/pathUtils';
 import '../TaggerBody.css';
 import { useTranslation } from 'react-i18next';
 
@@ -59,7 +60,7 @@ function TaggerLayersBody() {
 		if (!fileData) return;
 		const file = JSON.parse(fileData);
 		if (file.type !== 'script' || !selectedFolder) return;
-		const finalPath = await window.api.pathUnion(selectedFolder.path, file.path);
+		const finalPath = joinProjectPath(selectedFolder.path, file.path);
 		setMapScript(finalPath);
 	};
 

@@ -99,7 +99,6 @@ describe('useDialogEditor', () => {
 			success: true,
 			content: { content: '{"dialogues": []}' },
 		});
-		mockPathUnion.mockResolvedValue('/mock/folder/test.json');
 
 		const { result } = renderHook(() => useDialogEditor());
 
@@ -109,9 +108,8 @@ describe('useDialogEditor', () => {
 
 		expect(mockStore.setLoading).toHaveBeenCalledWith(true);
 		expect(mockStore.setError).toHaveBeenCalledWith(null);
-		expect(mockGetFile).toHaveBeenCalledWith('test.json', '/mock/folder', { id: 'mock_project' });
-		expect(mockPathUnion).toHaveBeenCalledWith('/mock/folder', 'test.json');
-		expect(mockStore.loadDialogues).toHaveBeenCalledWith([], '/mock/folder/test.json', '/mock/folder');
+		expect(mockGetFile).toHaveBeenCalledWith('mock/folder/test.json', { id: 'mock_project' });
+		expect(mockStore.loadDialogues).toHaveBeenCalledWith([], 'mock/folder/test.json', '/mock/folder');
 		expect(mockStore.setLoading).toHaveBeenCalledWith(false);
 	});
 

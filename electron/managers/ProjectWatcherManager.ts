@@ -82,8 +82,9 @@ export class ProjectWatcherManager {
 			return;
 		}
 
-		const folderPath = path.dirname(relativeFilePath);
-		const watchedFolderPath = this.currentWatchedFolder.folder.path;
+		const normalizedFile = relativeFilePath.replace(/\\/g, '/');
+		const folderPath = path.posix.dirname(normalizedFile);
+		const watchedFolderPath = this.currentWatchedFolder.folder.path.replace(/\\/g, '/');
 
 		if (folderPath === watchedFolderPath) {
 			const files = this.getFilesInFolder(

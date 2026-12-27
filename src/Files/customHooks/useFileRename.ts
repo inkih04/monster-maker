@@ -4,6 +4,7 @@ import { useFolderStore } from '../../common/globalStores/useFolderStore';
 import { FileItem } from '../../../global/types/fileItem';
 import { useTranslation } from 'react-i18next';
 import { useNotify } from '../../common/components/toast/ToastContext';
+import { joinProjectPath } from '../../common/utils/pathUtils';
 
 export function useFileRename() {
 	const selectedFolder = useFolderStore((state) => state.selectedFolder);
@@ -39,7 +40,11 @@ export function useFileRename() {
 				);
 			}
 			e.preventDefault();
-			await window.api.renameFile(file.path, newFileName, selectedFolder.path, currentProject);
+			await window.api.renameFile(
+				joinProjectPath(selectedFolder.path, file.path),
+				newFileName,
+				currentProject
+			);
 			cancelRename();
 		} else if (e.key === 'Escape') {
 			cancelRename();

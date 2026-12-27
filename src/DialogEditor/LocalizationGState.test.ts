@@ -88,11 +88,11 @@ describe('useLocalizationStore', () => {
 			files: ['en.local', 'es.local', 'invalid.txt'],
 		});
 
-		mockGetFile.mockImplementation(async (fileName) => {
-			if (fileName === 'en.local') {
+		mockGetFile.mockImplementation(async (relativePath: string) => {
+			if (relativePath === 'resources/.locals/en.local') {
 				return { success: true, content: { content: '{"hello":"Hello"}' } };
 			}
-			if (fileName === 'es.local') {
+			if (relativePath === 'resources/.locals/es.local') {
 				return { success: true, content: { content: '{"hello":"Hola"}' } };
 			}
 			return { success: false };
@@ -141,7 +141,7 @@ describe('useLocalizationStore', () => {
 		const state = useLocalizationStore.getState();
 		expect(state.languages).toEqual(['fr']);
 		expect(state.data[0].fr).toBe('Hello');
-		expect(mockDeleteFile).toHaveBeenCalledWith('en.local', 'resources/.locals', mockPd);
+		expect(mockDeleteFile).toHaveBeenCalledWith('resources/.locals/en.local', mockPd);
 		expect(mockSaveFile).toHaveBeenCalled();
 	});
 
@@ -159,7 +159,7 @@ describe('useLocalizationStore', () => {
 		const state = useLocalizationStore.getState();
 		expect(state.languages).toEqual(['es']);
 		expect(state.data[0].en).toBeUndefined();
-		expect(mockDeleteFile).toHaveBeenCalledWith('en.local', 'resources/.locals', mockPd);
+		expect(mockDeleteFile).toHaveBeenCalledWith('resources/.locals/en.local', mockPd);
 	});
 
 	it('should download language', async () => {

@@ -101,7 +101,7 @@ function invoke<T = unknown>(channel: string, ...args: unknown[]): Promise<T> {
 	return Promise.resolve(handler({}, ...args) as T);
 }
 
-describe('Electron Backend IPC Contract Tests (all 40 channels)', () => {
+describe('Electron Backend IPC Contract Tests (all 37 channels)', () => {
 	let tempRoot: string;
 	let projectsRoot: string;
 	let mockSend: ReturnType<typeof vi.fn>;
@@ -164,14 +164,13 @@ describe('Electron Backend IPC Contract Tests (all 40 channels)', () => {
 		vi.restoreAllMocks();
 	});
 
-	it('registers all 40 expected IPC channels', () => {
+	it('registers all 37 expected IPC channels', () => {
 		const expectedChannels = [
 			'config:getAll',
 			'config:add',
 			'config:open',
 			'config:remove',
 			'config:deleteFile',
-			'config:deleteFileFullPath',
 			'config:deleteFolder',
 			'config:toRelativePath',
 			'config:pathUnion',
@@ -186,9 +185,7 @@ describe('Electron Backend IPC Contract Tests (all 40 channels)', () => {
 			'config:stopWatchingFiles',
 			'config:renameFile',
 			'config:getFile',
-			'config:getFileFullPath',
 			'config:saveFile',
-			'config:saveFileCompletePath',
 			'config:createFolder',
 			'config:runEngine',
 			'config:stopEngine',
@@ -208,7 +205,7 @@ describe('Electron Backend IPC Contract Tests (all 40 channels)', () => {
 			'save-image',
 		];
 
-		expect(mocks.handlers.size).toBe(40);
+		expect(mocks.handlers.size).toBe(37);
 		for (const channel of expectedChannels) {
 			expect(mocks.handlers.has(channel)).toBe(true);
 		}
@@ -429,11 +426,11 @@ describe('Electron Backend IPC Contract Tests (all 40 channels)', () => {
 	});
 
 	describe('Files, folders, paths, and watchers', () => {
-		it('saves, reads, renames, and deletes plain and compressed files', async () => {
+		it('saves, reads, renames, and deletes plain, compressed, and createDirs files while rejecting traversal', async () => {
 			const pd = createValidProject(projectsRoot, 'FileGame');
 			const projectDir = path.join(projectsRoot, 'FileGame');
 
-			// Missing parent dir
+			// Missing parent dir without createDirs
 			const badSave = await invoke<{ success: boolean; error?: string }>(
 				'config:saveFile',
 				'resources/missing/a.txt',
@@ -443,24 +440,47 @@ describe('Electron Backend IPC Contract Tests (all 40 channels)', () => {
 			expect(badSave.success).toBe(false);
 			expect(badSave.error).toContain('Directory does not exist');
 
+			// Missing parent dir with createDirs
+			expect(
+				await invoke('config:saveFile', 'resources/ui/.menu/menu_HTML.rmli', '<rml/>', pd, {
+					createDirs: true,
+				})
+			).toEqual({ success: true });
+			expect(await invoke('config:getFile', 'resources/ui/.menu/menu_HTML.rmli', pd)).toEqual({
+				success: true,
+				content: { relativePath: 'resources/ui/.menu/menu_HTML.rmli', content: '<rml/>' },
+			});
+
+			// Path traversal rejected
+			expect(await invoke('config:getFile', '../../outside.txt', pd)).toEqual({
+				success: false,
+				error: 'Path escapes project directory',
+			});
+			expect(
+				await invoke('config:saveFile', '../../outside.txt', 'bad', pd, { createDirs: true })
+			).toEqual({
+				success: false,
+				error: 'Path escapes project directory',
+			});
+
 			// Plain save & read
 			expect(await invoke('config:saveFile', 'resources/scripts/hero.lua', 'print(1)', pd)).toEqual(
 				{ success: true }
 			);
-			expect(await invoke('config:getFile', 'hero.lua', 'resources/scripts', pd)).toEqual({
+			expect(await invoke('config:getFile', 'resources/scripts/hero.lua', pd)).toEqual({
 				success: true,
 				content: {
-					relativePath: path.join('resources/scripts', 'hero.lua'),
+					relativePath: 'resources/scripts/hero.lua',
 					content: 'print(1)',
 				},
 			});
 
 			// Missing & directory errors
-			expect(await invoke('config:getFile', 'nope.lua', 'resources/scripts', pd)).toEqual({
+			expect(await invoke('config:getFile', 'resources/scripts/nope.lua', pd)).toEqual({
 				success: false,
 				error: 'File does not exist',
 			});
-			expect(await invoke('config:getFile', 'scripts', 'resources', pd)).toEqual({
+			expect(await invoke('config:getFile', 'resources/scripts', pd)).toEqual({
 				success: false,
 				error: 'Path is a directory',
 			});
@@ -472,65 +492,32 @@ describe('Electron Backend IPC Contract Tests (all 40 channels)', () => {
 				await invoke('config:saveFile', 'resources/maps/data/town.map', '{"v":2}', pd)
 			).toEqual({ success: true });
 			expect(fs.readFileSync(mapPath)[0]).toBe(0x78);
-			expect(await invoke('config:getFile', 'town.map', 'resources/maps/data', pd)).toEqual({
+			expect(await invoke('config:getFile', 'resources/maps/data/town.map', pd)).toEqual({
 				success: true,
 				content: {
-					relativePath: path.join('resources/maps/data', 'town.map'),
+					relativePath: 'resources/maps/data/town.map',
 					content: '{"v":2}',
 				},
 			});
 
-			// Full path read/save
-			const fullTarget = path.join(projectDir, 'resources', 'data', 'extra');
-			expect(await invoke('config:saveFileCompletePath', 'item.json', fullTarget, '{}')).toEqual({
-				success: true,
-			});
-			const savedItem = path.join(fullTarget, 'item.json');
-			expect(await invoke('config:getFileFullPath', savedItem)).toEqual({
-				success: true,
-				content: '{}',
-			});
-			expect(await invoke('config:getFileFullPath', path.join(fullTarget, 'missing.json'))).toEqual(
-				{ success: false, error: 'File does not exist' }
-			);
-			expect(await invoke('config:getFileFullPath', fullTarget)).toEqual({
-				success: false,
-				error: 'Path is a directory',
-			});
-			expect(
-				await invoke(
-					'config:saveFileCompletePath',
-					'x.txt',
-					path.join(projectDir, 'no-parent', 'child'),
-					'x'
-				)
-			).toMatchObject({ success: false });
-
 			// Rename preserving extension & collision guard
-			expect(await invoke('config:renameFile', 'hero.lua', 'villain', 'resources/scripts', pd)).toEqual(
-				{ success: true }
-			);
+			expect(await invoke('config:renameFile', 'resources/scripts/hero.lua', 'villain', pd)).toEqual({
+				success: true,
+			});
 			expect(fs.existsSync(path.join(projectDir, 'resources', 'scripts', 'villain.lua'))).toBe(true);
-			expect(await invoke('config:renameFile', 'missing.lua', 'x', 'resources/scripts', pd)).toEqual({
+			expect(await invoke('config:renameFile', 'resources/scripts/missing.lua', 'x', pd)).toEqual({
 				success: false,
 				error: 'File does not exist or could not be renamed',
 			});
 
-			// Delete & deleteFullPath
-			expect(await invoke('config:deleteFile', 'villain.lua', 'resources/scripts', pd)).toEqual({
+			// Delete
+			expect(await invoke('config:deleteFile', 'resources/scripts/villain.lua', pd)).toEqual({
 				success: true,
 			});
-			expect(await invoke('config:deleteFile', 'villain.lua', 'resources/scripts', pd)).toEqual({
+			expect(await invoke('config:deleteFile', 'resources/scripts/villain.lua', pd)).toEqual({
 				success: false,
 				error: 'File does not exist or could not be deleted',
 			});
-
-			expect(await invoke('config:deleteFileFullPath', 'resources/data/extra/item.json', pd)).toEqual(
-				{ success: true }
-			);
-			expect(await invoke('config:deleteFileFullPath', 'resources/data/extra/item.json', pd)).toEqual(
-				{ success: false, error: 'File does not exist or could not be deleted' }
-			);
 		});
 
 		it('creates/deletes folders, protects essential folders, lists structure/files, and handles path helpers', async () => {
@@ -580,14 +567,24 @@ describe('Electron Backend IPC Contract Tests (all 40 channels)', () => {
 				success: false,
 				error: 'Path does not contain resources/',
 			});
+			expect(
+				await invoke('config:toRelativePath', path.join(projectDir, 'resources', 'scripts'), pd)
+			).toEqual({
+				success: true,
+				path: 'resources/scripts',
+			});
+			expect(await invoke('config:toRelativePath', path.join(tempRoot, 'outside'), pd)).toEqual({
+				success: false,
+				error: 'Path is outside project directory',
+			});
 		});
 
-		it('watches directory structure and folder files and notifies mainWindow on mutations', async () => {
+		it('watches directory structure and subfolder files and notifies mainWindow on mutations', async () => {
 			const pd = createValidProject(projectsRoot, 'WatchGame');
-			const folder: FolderNode = { name: 'scripts', path: '.' };
+			const folder: FolderNode = { name: 'scripts', path: 'resources/scripts' };
 			const projectDir = path.join(projectsRoot, 'WatchGame');
-			fs.writeFileSync(path.join(projectDir, 'a.lua'), 'a');
-			fs.writeFileSync(path.join(projectDir, 'b.lua'), 'b');
+			fs.writeFileSync(path.join(projectDir, 'resources', 'scripts', 'a.lua'), 'a');
+			fs.writeFileSync(path.join(projectDir, 'resources', 'scripts', 'b.lua'), 'b');
 
 			expect(await invoke('config:startWatching', pd)).toEqual({ success: true });
 			expect(watcherInstances).toHaveLength(1);
@@ -603,23 +600,27 @@ describe('Electron Backend IPC Contract Tests (all 40 channels)', () => {
 			watcherInstances[1].emit('add');
 			watcherInstances[1].emit('change');
 			watcherInstances[1].emit('unlink');
-			expect(
-				mockSend.mock.calls.filter(([ch]) => ch === 'files-changed').length
-			).toBe(3);
+			expect(mockSend.mock.calls.filter(([ch]) => ch === 'files-changed').length).toBe(3);
 
-			// Delete triggers files-changed when dirname matches watched folder
+			// Delete inside watched subfolder triggers files-changed
 			mockSend.mockClear();
-			expect(await invoke('config:deleteFile', 'a.lua', '.', pd)).toEqual({ success: true });
+			expect(await invoke('config:deleteFile', 'resources/scripts/a.lua', pd)).toEqual({
+				success: true,
+			});
 			expect(mockSend).toHaveBeenCalledWith('files-changed', expect.arrayContaining(['b.lua']));
 
-			// Rename triggers files-changed when dirname matches watched folder
+			// Rename inside watched subfolder triggers files-changed
 			mockSend.mockClear();
-			expect(await invoke('config:renameFile', 'b.lua', 'c', '.', pd)).toEqual({ success: true });
+			expect(await invoke('config:renameFile', 'resources/scripts/b.lua', 'c', pd)).toEqual({
+				success: true,
+			});
 			expect(mockSend).toHaveBeenCalledWith('files-changed', expect.arrayContaining(['c.lua']));
 
-			// DeleteFullPath triggers files-changed when dirname matches watched folder
+			// Delete renamed file inside watched subfolder triggers files-changed
 			mockSend.mockClear();
-			expect(await invoke('config:deleteFileFullPath', 'c.lua', pd)).toEqual({ success: true });
+			expect(await invoke('config:deleteFile', 'resources/scripts/c.lua', pd)).toEqual({
+				success: true,
+			});
 			expect(mockSend).toHaveBeenCalledWith('files-changed', expect.any(Array));
 
 			expect(await invoke('config:stopWatchingFiles')).toEqual({ success: true });

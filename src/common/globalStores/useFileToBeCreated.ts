@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { useMapStore } from '../../Map/MapGState';
 import { useProjectStore } from '../../Project/ProjectConfigGState';
+import { joinProjectPath } from '../utils/pathUtils';
 import {
 	UI_CSS_DEFAULT_CONTENT,
 	UI_HTML_DEFAULT_CONTENT,
@@ -39,19 +40,36 @@ export const useFileToBeCreatedStore = create<FileToBeCreatedStore>((set, get) =
 	setOpen: (open: boolean) => set({ isOpen: open }),
 	createFile: async (name: string, path: string) => {
 		set({ lastFilePath: path });
+		const currentProject = useProjectStore.getState().currentProject;
+		if (!currentProject) {
+			return { success: false, error: 'No active project' };
+		}
+
+		const relFolderResult = await window.api.toRelativePath(path, currentProject);
+		if (!relFolderResult.success || relFolderResult.path === undefined) {
+			return {
+				success: false,
+				error: relFolderResult.error ?? 'Selected folder is outside current project',
+			};
+		}
+
+		const relFolder = relFolderResult.path;
 		const { extension, content } = get();
 
 		if (extension === '.ui') {
 			const baseName = name.endsWith('.ui') ? name.slice(0, -3) : name;
 			const resolvedContent = (content ?? '').split('__UI_NAME__').join(baseName);
 
-			const result = await window.api.saveFileCompletePath(`${baseName}.ui`, path, resolvedContent);
+			const uiRelPath = joinProjectPath(relFolder, `${baseName}.ui`);
+			const result = await window.api.saveFile(uiRelPath, resolvedContent, currentProject, {
+				createDirs: true,
+			});
 
 			if (!result.success) {
 				return result;
 			}
 
-			const hiddenFolderPath = await window.api.pathUnion(path, `.${baseName}`);
+			const hiddenFolderPath = joinProjectPath(relFolder, `.${baseName}`);
 
 			const assetFiles = [
 				{
@@ -62,10 +80,12 @@ export const useFileToBeCreatedStore = create<FileToBeCreatedStore>((set, get) =
 			];
 
 			for (const file of assetFiles) {
-				const assetResult = await window.api.saveFileCompletePath(
-					file.name,
-					hiddenFolderPath,
-					file.content
+				const assetRelPath = joinProjectPath(hiddenFolderPath, file.name);
+				const assetResult = await window.api.saveFile(
+					assetRelPath,
+					file.content,
+					currentProject,
+					{ createDirs: true }
 				);
 				if (!assetResult.success) {
 					console.error(`[useFileToBeCreated] Failed to create ${file.name}:`, assetResult.error);
@@ -77,28 +97,18 @@ export const useFileToBeCreatedStore = create<FileToBeCreatedStore>((set, get) =
 		}
 
 		const safeContent = content ?? '';
-		const result = await window.api.saveFileCompletePath(name + extension, path, safeContent);
+		const fileRelPath = joinProjectPath(relFolder, name + (extension ?? ''));
+		const result = await window.api.saveFile(fileRelPath, safeContent, currentProject, {
+			createDirs: true,
+		});
 
 		if (result.success) {
 			const isMapFile = extension === '.map';
 			const hasMapContent = isMapFileWithContent(safeContent);
 
 			if (isMapFile && hasMapContent) {
-				const currentProject = useProjectStore.getState().currentProject;
-
-				if (currentProject) {
-					const fullPath = `${path}/${name}${extension}`;
-					const resourcesIndex = fullPath.indexOf('resources/');
-
-					let relativePath = fullPath;
-
-					if (resourcesIndex !== -1) {
-						relativePath = fullPath.substring(resourcesIndex);
-					}
-
-					useMapStore.getState().setIsDirty(false);
-					useMapStore.getState().setMapRelativePath(relativePath);
-				}
+				useMapStore.getState().setIsDirty(false);
+				useMapStore.getState().setMapRelativePath(fileRelPath);
 			}
 
 			get().reset();

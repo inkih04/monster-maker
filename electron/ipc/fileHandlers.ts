@@ -1,56 +1,36 @@
 import { ipcMain } from 'electron';
 import type { ProjectData } from '../../global/types/projectData';
 import type FolderNode from '../../global/types/folderNode';
-import { ProjectFileManager } from '../managers/ProjectFileManager';
+import { ProjectFileManager, type SaveFileOptions } from '../managers/ProjectFileManager';
 import { ProjectWatcherManager } from '../managers/ProjectWatcherManager';
 
 export function setupFileHandlers(
 	fileManager: ProjectFileManager,
 	watcherManager: ProjectWatcherManager
 ): void {
-	ipcMain.handle(
-		'config:deleteFile',
-		async (_event, fileRelativePath: string, folderPath: string, pd: ProjectData) => {
-			try {
-				const success = fileManager.deleteFile(fileRelativePath, folderPath, pd);
-				if (success) {
-					return { success: true };
-				} else {
-					return { success: false, error: 'File does not exist or could not be deleted' };
-				}
-			} catch (error) {
-				return { success: false, error: String(error) };
-			}
-		}
-	);
-
-	ipcMain.handle(
-		'config:deleteFileFullPath',
-		async (_event, completePath: string, pd: ProjectData) => {
-			try {
-				const success = fileManager.deleteFileFullPath(completePath, pd);
-				if (success) {
-					return { success: true };
-				} else {
-					return { success: false, error: 'File does not exist or could not be deleted' };
-				}
-			} catch (error) {
-				return { success: false, error: String(error) };
-			}
-		}
-	);
-
-	ipcMain.handle('config:deleteFolder', async (_event, folderNode: FolderNode, pd: ProjectData) => {
+	ipcMain.handle('config:deleteFile', async (_event, relativePath: string, pd: ProjectData) => {
 		try {
-			const result = fileManager.deleteFolder(folderNode, pd);
-			return result;
+			const success = fileManager.deleteFile(relativePath, pd);
+			if (success) {
+				return { success: true };
+			} else {
+				return { success: false, error: 'File does not exist or could not be deleted' };
+			}
 		} catch (error) {
 			return { success: false, error: String(error) };
 		}
 	});
 
-	ipcMain.handle('config:toRelativePath', (_event, absolutePath: string) => {
-		return fileManager.toRelativePath(absolutePath);
+	ipcMain.handle('config:deleteFolder', async (_event, folderNode: FolderNode, pd: ProjectData) => {
+		try {
+			return fileManager.deleteFolder(folderNode, pd);
+		} catch (error) {
+			return { success: false, error: String(error) };
+		}
+	});
+
+	ipcMain.handle('config:toRelativePath', (_event, absolutePath: string, pd?: ProjectData) => {
+		return fileManager.toRelativePath(absolutePath, pd);
 	});
 
 	ipcMain.handle('config:pathUnion', async (_event, path1: string, path2: string) => {
@@ -116,15 +96,9 @@ export function setupFileHandlers(
 
 	ipcMain.handle(
 		'config:renameFile',
-		async (
-			_event,
-			oldFileRelativePath: string,
-			newFileName: string,
-			folderPath: string,
-			pd: ProjectData
-		) => {
+		async (_event, relativePath: string, newFileName: string, pd: ProjectData) => {
 			try {
-				const success = fileManager.renameFile(oldFileRelativePath, newFileName, folderPath, pd);
+				const success = fileManager.renameFile(relativePath, newFileName, pd);
 				if (success) {
 					return { success: true };
 				} else {
@@ -136,22 +110,9 @@ export function setupFileHandlers(
 		}
 	);
 
-	ipcMain.handle(
-		'config:getFile',
-		async (_event, fileRelativePath: string, folderPath: string, pd: ProjectData) => {
-			try {
-				const result = fileManager.getFile(fileRelativePath, folderPath, pd);
-				return result;
-			} catch (error) {
-				return { success: false, error: String(error) };
-			}
-		}
-	);
-
-	ipcMain.handle('config:getFileFullPath', async (_event, completePath: string) => {
+	ipcMain.handle('config:getFile', async (_event, relativePath: string, pd: ProjectData) => {
 		try {
-			const result = fileManager.getFileFullPath(completePath);
-			return result;
+			return fileManager.getFile(relativePath, pd);
 		} catch (error) {
 			return { success: false, error: String(error) };
 		}
@@ -159,25 +120,15 @@ export function setupFileHandlers(
 
 	ipcMain.handle(
 		'config:saveFile',
-		async (_event, fileRelativePath: string, content: string, pd: ProjectData) => {
+		async (
+			_event,
+			relativePath: string,
+			content: string,
+			pd: ProjectData,
+			options?: SaveFileOptions
+		) => {
 			try {
-				const result = fileManager.saveFile(fileRelativePath, content, pd);
-				if (result.success) {
-					return { success: true };
-				} else {
-					return { success: false, error: result.error };
-				}
-			} catch (error) {
-				return { success: false, error: String(error) };
-			}
-		}
-	);
-
-	ipcMain.handle(
-		'config:saveFileCompletePath',
-		async (_event, name: string, completePath: string, content: string) => {
-			try {
-				const result = fileManager.saveFileCompletePath(name, completePath, content);
+				const result = fileManager.saveFile(relativePath, content, pd, options);
 				if (result.success) {
 					return { success: true };
 				} else {
@@ -193,8 +144,7 @@ export function setupFileHandlers(
 		'config:createFolder',
 		async (_event, folderNode: FolderNode, newFolderName: string, pd: ProjectData) => {
 			try {
-				const result = fileManager.createFolder(folderNode, newFolderName, pd);
-				return result;
+				return fileManager.createFolder(folderNode, newFolderName, pd);
 			} catch (error) {
 				return { success: false, error: String(error) };
 			}
