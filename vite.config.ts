@@ -29,10 +29,25 @@ export default defineConfig({
         },
     },
     test: {
-        globals: true,
-        environment: 'jsdom',
-        setupFiles: ['./src/setupTests.ts'],
-        include: ['src/**/*.{test,spec}.{ts,tsx}'],
-        exclude: ['electron/**'],
+        projects: [
+            {
+                extends: true,
+                test: {
+                    name: 'renderer',
+                    globals: true,
+                    environment: 'jsdom',
+                    setupFiles: ['./src/setupTests.ts'],
+                    include: ['src/**/*.{test,spec}.{ts,tsx}'],
+                },
+            },
+            {
+                test: {
+                    name: 'electron',
+                    globals: true,
+                    environment: 'node',
+                    include: ['electron/**/*.{test,spec}.ts'],
+                },
+            },
+        ],
     },
 });

@@ -10,8 +10,7 @@ import {
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
-import { setupMapHandlers } from './ipc/mapHandlers';
-import { setupProjectConfigHandlers } from './ipc/projectConfigHandlers';
+import { setupIpcHandlers } from './ipc';
 import defaultMenu from 'electron-default-menu';
 import { setupContextMenuHandlers } from './ipc/contextMenuHandlers';
 import mainI18n from './mainI18n';
@@ -237,8 +236,7 @@ function createWindow() {
 		win.loadFile(indexPath).catch((err) => console.error('Error cargando index:', err));
 	}
 
-	setupProjectConfigHandlers(win);
-	setupMapHandlers();
+	setupIpcHandlers(win);
 }
 
 app.whenReady().then(() => {
