@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useFolderStore } from '../../../../common/globalStores/useFolderStore';
+import { joinProjectPath } from '../../../../common/utils/pathUtils';
 
 type DragFieldId = 'initialMapPath' | 'imageIconPath' | 'defaultFont' | 'defaultLanguage';
 
@@ -51,7 +52,7 @@ export function useGameConfigDrag() {
 		if (!fileData || !selectedFolder?.path) return;
 
 		const file = JSON.parse(fileData);
-		const finalPath = await window.api.pathUnion(selectedFolder.path, file.path);
+		const finalPath = joinProjectPath(selectedFolder.path, file.path);
 		onSuccess(finalPath);
 	};
 

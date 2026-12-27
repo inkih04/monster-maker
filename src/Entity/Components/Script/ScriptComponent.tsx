@@ -4,6 +4,7 @@ import { Component, ComponentHeader, ComponentBody } from '../basic/InspectorCom
 import './ScriptComponent.css';
 import { useProjectStore } from '../../../Project/ProjectConfigGState';
 import { useFolderStore } from '../../../common/globalStores/useFolderStore';
+import { joinProjectPath } from '../../../common/utils/pathUtils';
 import { useComponentEditor } from '../basic/useComponentEditor';
 import { useTranslation } from 'react-i18next';
 
@@ -89,7 +90,7 @@ const ScriptComponent = () => {
 		if (!fileData) return;
 		const file = JSON.parse(fileData);
 		if (file.type !== 'script' || !selectedFolder) return;
-		update({ path: await window.api.pathUnion(selectedFolder.path, file.path) });
+		update({ path: joinProjectPath(selectedFolder.path, file.path) });
 	};
 
 	const handleAddProp = () => {

@@ -14,6 +14,7 @@ import { useEngineStore } from '../../ToolBar/EngineGState';
 import { useCodeEditorStore } from '../../CodeEditor/CodeEditorGState';
 import { TileSetConfig } from '../../../global/types/tileSetConfig';
 import { useDialogueStore } from '../../DialogEditor/DialogueGState';
+import { joinProjectPath } from '../../common/utils/pathUtils';
 
 export function useFileActions() {
 	const selectedFolder = useFolderStore((state) => state.selectedFolder);
@@ -119,7 +120,8 @@ export function useFileActions() {
 		useDialogueStore.getState().setError(null);
 
 		try {
-			const result = await window.api.getFile(file.path, selectedFolder.path, currentProject);
+			const relativePath = joinProjectPath(selectedFolder.path, file.path);
+			const result = await window.api.getFile(relativePath, currentProject);
 
 			if (!result.success || !result.content) {
 				useDialogueStore.getState().setError(result.error ?? 'Failed to load dialogue file');
@@ -129,7 +131,6 @@ export function useFileActions() {
 			const parsed = JSON.parse(result.content.content) as {
 				dialogues: import('../../DialogEditor/DialogueGState').Dialogue[];
 			};
-			const relativePath = await window.api.pathUnion(selectedFolder.path, file.path);
 
 			useDialogueStore
 				.getState()
@@ -149,8 +150,8 @@ export function useFileActions() {
 
 		useCodeEditorStore.getState().setIsLoadingFile(true);
 
-		const result = await window.api.getFile(file.path, selectedFolder.path, currentProject);
-		const relativePath = await window.api.pathUnion(selectedFolder.path, file.path);
+		const relativePath = joinProjectPath(selectedFolder.path, file.path);
+		const result = await window.api.getFile(relativePath, currentProject);
 		if (result.success && result.content) {
 			useCodeEditorStore.getState().setOpenFile(relativePath, result.content.content);
 		} else {
@@ -167,8 +168,8 @@ export function useFileActions() {
 
 		useCodeEditorStore.getState().setIsLoadingFile(true);
 
-		const result = await window.api.getFile(file.path, selectedFolder.path, currentProject);
-		const relativePath = await window.api.pathUnion(selectedFolder.path, file.path);
+		const relativePath = joinProjectPath(selectedFolder.path, file.path);
+		const result = await window.api.getFile(relativePath, currentProject);
 		if (result.success && result.content) {
 			useCodeEditorStore.getState().setOpenFile(relativePath, result.content.content);
 		} else {
@@ -186,11 +187,8 @@ export function useFileActions() {
 		useCodeEditorStore.getState().setIsLoadingFile(true);
 
 		try {
-			const descriptorResult = await window.api.getFile(
-				file.path,
-				selectedFolder.path,
-				currentProject
-			);
+			const rmliPath = joinProjectPath(selectedFolder.path, file.path);
+			const descriptorResult = await window.api.getFile(rmliPath, currentProject);
 
 			if (!descriptorResult.success || !descriptorResult.content) {
 				useCodeEditorStore.getState().setIsLoadingFile(false);
@@ -209,8 +207,8 @@ export function useFileActions() {
 			};
 
 			const [htmlResult, cssResult] = await Promise.all([
-				window.api.getFile(descriptor.htmlPath, '', currentProject),
-				window.api.getFile(descriptor.cssPath, '', currentProject),
+				window.api.getFile(descriptor.htmlPath, currentProject),
+				window.api.getFile(descriptor.cssPath, currentProject),
 			]);
 
 			if (!htmlResult.success || !cssResult.success) {
@@ -222,7 +220,6 @@ export function useFileActions() {
 				);
 				return;
 			}
-			const rmliPath = await window.api.pathUnion(selectedFolder.path, file.path);
 
 			useCodeEditorStore
 				.getState()
@@ -253,9 +250,9 @@ export function useFileActions() {
 			const fileName = file.path.substring(lastSlashIndex + 1);
 
 			const hiddenJsonName = '.' + fileName.replace(/\.[^/.]+$/, '.json');
-			const jsonPath = await window.api.pathUnion(directory, hiddenJsonName);
-			const configurationPath = await window.api.pathUnion(selectedFolder.path, jsonPath);
-			const completeRelativePath = await window.api.pathUnion(selectedFolder.path, file.path);
+			const jsonPath = joinProjectPath(directory, hiddenJsonName);
+			const configurationPath = joinProjectPath(selectedFolder.path, jsonPath);
+			const completeRelativePath = joinProjectPath(selectedFolder.path, file.path);
 
 			const existingTileSet = useTileSetStore.getState().tilesets[completeRelativePath];
 			if (existingTileSet) {
@@ -263,7 +260,7 @@ export function useFileActions() {
 				return;
 			}
 
-			const result = await window.api.getFile(jsonPath, selectedFolder.path, currentProject);
+			const result = await window.api.getFile(configurationPath, currentProject);
 
 			const fullProjectPath = await window.api.pathUnion(currentProject.path, currentProject.name);
 			const completePath = await window.api.pathUnion(fullProjectPath, completeRelativePath);
@@ -328,7 +325,8 @@ export function useFileActions() {
 	const handleOpenFile = async (file = fileToOpen) => {
 		if (!file || !selectedFolder?.path || !currentProject) return;
 		if (file.type === 'tilemap') {
-			const result = await window.api.getFile(file.path, selectedFolder.path, currentProject);
+			const relativePath = joinProjectPath(selectedFolder.path, file.path);
+			const result = await window.api.getFile(relativePath, currentProject);
 
 			if (!result.success || !result.content) return;
 
@@ -367,8 +365,10 @@ export function useFileActions() {
 	const handleConfirmDelete = async () => {
 		if (!fileToDelete || !selectedFolder?.path || !currentProject) return;
 
+		const targetRelativePath = joinProjectPath(selectedFolder.path, fileToDelete.path);
+
 		if (fileToDelete.type == 'tilemap') {
-			await window.api.deleteFile(fileToDelete.path, selectedFolder.path, currentProject);
+			await window.api.deleteFile(targetRelativePath, currentProject);
 			createMap(crypto.randomUUID(), 100, 100, currentProject.defaultTilesize || 16);
 		} else if (fileToDelete.type == 'tileset') {
 			const lastSlashIndex = Math.max(
@@ -379,22 +379,18 @@ export function useFileActions() {
 			const fileName = fileToDelete.path.substring(lastSlashIndex + 1);
 
 			const hiddenJsonName = '.' + fileName.replace(/\.[^/.]+$/, '.json');
-			const jsonPath = await window.api.pathUnion(directory, hiddenJsonName);
-			const completeRelativePath = await window.api.pathUnion(
-				selectedFolder.path,
-				fileToDelete.path
-			);
-			removeTileSet(completeRelativePath);
+			const jsonPath = joinProjectPath(selectedFolder.path, directory, hiddenJsonName);
+			removeTileSet(targetRelativePath);
 
-			await window.api.deleteFile(fileToDelete.path, selectedFolder.path, currentProject);
-			await window.api.deleteFile(jsonPath, selectedFolder.path, currentProject);
+			await window.api.deleteFile(targetRelativePath, currentProject);
+			await window.api.deleteFile(jsonPath, currentProject);
 		} else if (fileToDelete.type === 'ui') {
 			const fileNameAndExtension = `${fileToDelete.name}.ui`;
-			const correctFilePath = await window.api.pathUnion(
+			const correctFilePath = joinProjectPath(
 				selectedFolder.path,
 				fileToDelete.path.replace(fileNameAndExtension, '')
 			);
-			const hiddenFolderPath = await window.api.pathUnion(correctFilePath, `.${fileToDelete.name}`);
+			const hiddenFolderPath = joinProjectPath(correctFilePath, `.${fileToDelete.name}`);
 
 			const folder: FolderNode = {
 				name: `.${fileToDelete.name}`,
@@ -402,15 +398,15 @@ export function useFileActions() {
 			};
 
 			await window.api.deleteFolder(folder, currentProject);
-			await window.api.deleteFile(fileToDelete.path, selectedFolder.path, currentProject);
+			await window.api.deleteFile(targetRelativePath, currentProject);
 			changeCodeEditorMode(null);
 			changeEditorMode('map');
 		} else if (fileToDelete.type === 'script') {
 			changeCodeEditorMode(null);
 			changeEditorMode('map');
-			await window.api.deleteFile(fileToDelete.path, selectedFolder.path, currentProject);
+			await window.api.deleteFile(targetRelativePath, currentProject);
 		} else {
-			await window.api.deleteFile(fileToDelete.path, selectedFolder.path, currentProject);
+			await window.api.deleteFile(targetRelativePath, currentProject);
 		}
 		notify(
 			t('engine.notifications.deleted_title'),

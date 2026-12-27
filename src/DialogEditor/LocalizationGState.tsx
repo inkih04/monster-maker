@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { ProjectData } from '../../global/types/projectData';
 import { ProjectFile } from '../../global/types/projectFile';
 import FolderNode from '../../global/types/folderNode';
+import { joinProjectPath } from '../common/utils/pathUtils';
 
 export type TranslationRow = {
 	key: string;
@@ -10,17 +11,15 @@ export type TranslationRow = {
 
 const LOCAL_EXT = '.local';
 
-async function getLocalsFolderNode(): Promise<FolderNode> {
-	const path = await window.api.pathUnion('resources', '.locals');
+function getLocalsFolderNode(): FolderNode {
 	return {
 		name: '.locals',
-		path: path,
+		path: joinProjectPath('resources', '.locals'),
 	};
 }
 
-async function getLangFilePath(lang: string): Promise<string> {
-	const basePath = await window.api.pathUnion('resources', '.locals');
-	return await window.api.pathUnion(basePath, `${lang}${LOCAL_EXT}`);
+function getLangFilePath(lang: string): string {
+	return joinProjectPath('resources', '.locals', `${lang}${LOCAL_EXT}`);
 }
 
 function buildRows(fileMap: Map<string, Record<string, string>>): {
@@ -94,7 +93,7 @@ export const useLocalizationStore = create<LocalizationStore>((set, get) => ({
 		set({ isLoading: true, error: null, data: [], languages: [] });
 
 		try {
-			const localsFolder = await getLocalsFolderNode();
+			const localsFolder = getLocalsFolderNode();
 			const listResult = await window.api.getFilesInFolder(pd, localsFolder);
 
 			if (!listResult.success) {
@@ -118,7 +117,10 @@ export const useLocalizationStore = create<LocalizationStore>((set, get) => ({
 			await Promise.all(
 				localFiles.map(async (fileName) => {
 					const lang = langFromFileName(fileName);
-					const result = await window.api.getFile(fileName, localsFolder.path, pd);
+					const result = await window.api.getFile(
+						joinProjectPath(localsFolder.path, fileName),
+						pd
+					);
 
 					if (result.success && result.content) {
 						const projectFile = result.content as ProjectFile;
@@ -154,7 +156,7 @@ export const useLocalizationStore = create<LocalizationStore>((set, get) => ({
 				realLangs.map(async (lang) => {
 					const record = buildLangRecord(data, lang);
 					const content = JSON.stringify(record, null, 2);
-					const fullPath = await getLangFilePath(lang);
+					const fullPath = getLangFilePath(lang);
 					const result = await window.api.saveFile(fullPath, content, pd);
 
 					if (!result.success) {
@@ -195,10 +197,9 @@ export const useLocalizationStore = create<LocalizationStore>((set, get) => ({
 		await get().saveAll(pd);
 
 		if (!isTempLang(oldLang)) {
-			const localsFolder = await getLocalsFolderNode();
+			const localsFolder = getLocalsFolderNode();
 			const deleteResult = await window.api.deleteFile(
-				`${oldLang}${LOCAL_EXT}`,
-				localsFolder.path,
+				joinProjectPath(localsFolder.path, `${oldLang}${LOCAL_EXT}`),
 				pd
 			);
 			if (!deleteResult.success) {
@@ -219,8 +220,11 @@ export const useLocalizationStore = create<LocalizationStore>((set, get) => ({
 
 	deleteLanguage: async (lang: string, pd: ProjectData) => {
 		if (!isTempLang(lang)) {
-			const localsFolder = await getLocalsFolderNode();
-			const result = await window.api.deleteFile(`${lang}${LOCAL_EXT}`, localsFolder.path, pd);
+			const localsFolder = getLocalsFolderNode();
+			const result = await window.api.deleteFile(
+				joinProjectPath(localsFolder.path, `${lang}${LOCAL_EXT}`),
+				pd
+			);
 			if (!result.success) {
 				console.error(result.error ?? 'unknown error');
 				return { success: false, error: result.error };

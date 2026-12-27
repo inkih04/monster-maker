@@ -23,7 +23,8 @@ declare global {
 				filters?: { name: string; extensions: string[] }[]
 			) => Promise<{ success: boolean; path?: string; error?: string }>;
 			toRelativePath: (
-				absolutePath: string
+				absolutePath: string,
+				pd?: ProjectData
 			) => Promise<{ success: boolean; path?: string; error?: string }>;
 			openProject: (pd: ProjectData) => Promise<{ success: boolean; error?: string }>;
 			validateProjectPath: (pd: ProjectData) => Promise<boolean>;
@@ -55,42 +56,26 @@ declare global {
 			) => () => void;
 			onFileAction: (callback: (action: string, fileData: FileData) => void) => () => void;
 			deleteFile: (
-				fileRelativePath: string,
-				folderPath: string,
-				pd: ProjectData
-			) => Promise<{ success: boolean; error?: string }>;
-			deleteFileFullPath: (
-				completePath: string,
+				relativePath: string,
 				pd: ProjectData
 			) => Promise<{ success: boolean; error?: string }>;
 			pathUnion: (path1: string, path2: string) => Promise<string>;
 			renameFile: (
-				oldFileRelativePath: string,
+				relativePath: string,
 				newFileName: string,
-				folderPath: string,
 				pd: ProjectData
 			) => Promise<{ success: boolean; error?: string }>;
 
 			getFile: (
-				fileRelativePath: string,
-				folderPath: string,
+				relativePath: string,
 				pd: ProjectData
 			) => Promise<{ success: boolean; content?: ProjectFile; error?: string }>;
 
-			getFileFullPath: (
-				completePath: string
-			) => Promise<{ success: boolean; content?: string; error?: string }>;
-
 			saveFile: (
-				fileRelativePath: string,
+				relativePath: string,
 				content: string,
-				pd: ProjectData
-			) => Promise<{ success: boolean; error?: string }>;
-
-			saveFileCompletePath: (
-				name: string,
-				completePath: string,
-				content: string
+				pd: ProjectData,
+				options?: { createDirs?: boolean }
 			) => Promise<{ success: boolean; error?: string }>;
 
 			onCreateNewFile: (

@@ -72,11 +72,11 @@ function SaveConfirmation({ open, onOpenChange, onConfirm }: Readonly<ConfirmDia
 				onConfirm();
 				onOpenChange(false);
 			} else if (codeEditorMode === 'duo') {
-				if (!openUiFile) return;
+				if (!openUiFile || !currentProject) return;
 
 				const [htmlResult, cssResult] = await Promise.all([
-					window.api.saveFileCompletePath('', openUiFile.htmlPath, openUiFile.htmlContent),
-					window.api.saveFileCompletePath('', openUiFile.cssPath, openUiFile.cssContent),
+					window.api.saveFile(openUiFile.htmlPath, openUiFile.htmlContent, currentProject),
+					window.api.saveFile(openUiFile.cssPath, openUiFile.cssContent, currentProject),
 				]);
 
 				console.log('html save:', htmlResult, '| css save:', cssResult);

@@ -14,8 +14,8 @@ contextBridge.exposeInMainWorld('api', {
 		ipcRenderer.invoke('config:getDirectoryStructure', pd),
 
 	pathUnion: (path1: string, path2: string) => ipcRenderer.invoke('config:pathUnion', path1, path2),
-	toRelativePath: (absolutePath: string) =>
-		ipcRenderer.invoke('config:toRelativePath', absolutePath),
+	toRelativePath: (absolutePath: string, pd?: ProjectData) =>
+		ipcRenderer.invoke('config:toRelativePath', absolutePath, pd),
 
 	startWatchingDirectory: (pd: ProjectData) => ipcRenderer.invoke('config:startWatching', pd),
 	stopWatchingDirectory: () => ipcRenderer.invoke('config:stopWatching'),
@@ -83,26 +83,18 @@ contextBridge.exposeInMainWorld('api', {
 		ipcRenderer.on('file-action', subscription);
 		return () => ipcRenderer.removeListener('file-action', subscription);
 	},
-	deleteFile: (fileRelativePath: string, folderPath: string, pd: ProjectData) =>
-		ipcRenderer.invoke('config:deleteFile', fileRelativePath, folderPath, pd),
-	deleteFileFullPath: (completePath: string, pd: ProjectData) =>
-		ipcRenderer.invoke('config:deleteFileFullPath', completePath, pd),
-	renameFile: (
-		oldFileRelativePath: string,
-		newFileName: string,
-		folderPath: string,
-		pd: ProjectData
-	) => ipcRenderer.invoke('config:renameFile', oldFileRelativePath, newFileName, folderPath, pd),
-	getFile: (fileRelativePath: string, folderPath: string, pd: ProjectData) =>
-		ipcRenderer.invoke('config:getFile', fileRelativePath, folderPath, pd),
-
-	getFileFullPath: (completePath: string) =>
-		ipcRenderer.invoke('config:getFileFullPath', completePath),
-	saveFile: (fileRelativePath: string, content: string, pd: ProjectData) =>
-		ipcRenderer.invoke('config:saveFile', fileRelativePath, content, pd),
-
-	saveFileCompletePath: (name: string, completePath: string, content: string) =>
-		ipcRenderer.invoke('config:saveFileCompletePath', name, completePath, content),
+	deleteFile: (relativePath: string, pd: ProjectData) =>
+		ipcRenderer.invoke('config:deleteFile', relativePath, pd),
+	renameFile: (relativePath: string, newFileName: string, pd: ProjectData) =>
+		ipcRenderer.invoke('config:renameFile', relativePath, newFileName, pd),
+	getFile: (relativePath: string, pd: ProjectData) =>
+		ipcRenderer.invoke('config:getFile', relativePath, pd),
+	saveFile: (
+		relativePath: string,
+		content: string,
+		pd: ProjectData,
+		options?: { createDirs?: boolean }
+	) => ipcRenderer.invoke('config:saveFile', relativePath, content, pd, options),
 
 	saveLanguage: (lng: string) => ipcRenderer.invoke('config:saveLanguage', lng),
 

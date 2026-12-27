@@ -4,6 +4,7 @@ import { PaintedTile, SelectedTilePosition } from './MapGState';
 import { TileSetData, TileSelection } from '../Tileset/TileSetGState';
 import { ProjectData } from '../../global/types/projectData';
 import { TileSetSubImage } from '../../global/types/tileSetConfig';
+import { joinProjectPath } from '../common/utils/pathUtils';
 
 interface PreviewPosition {
 	x: number;
@@ -422,12 +423,12 @@ export async function loadSingleTileset(
 		const fileName = spriteSheetPath.substring(lastSlashIndex + 1);
 
 		const hiddenJsonName = '.' + fileName.replace(/\.[^/.]+$/, '.json');
-		const jsonPath = await window.api.pathUnion(directory, hiddenJsonName);
+		const jsonPath = joinProjectPath(directory, hiddenJsonName);
 
 		const fullProjectPath = await window.api.pathUnion(currentProject.path, currentProject.name);
 		const completePath = await window.api.pathUnion(fullProjectPath, spriteSheetPath);
 
-		const result = await window.api.getFile(jsonPath, '', currentProject);
+		const result = await window.api.getFile(jsonPath, currentProject);
 		let config = {};
 		if (result.success && result.content?.content) {
 			try {

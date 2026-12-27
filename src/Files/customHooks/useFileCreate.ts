@@ -7,6 +7,7 @@ import { uiHtmlDefaultContent } from '../defaultContentFiles/ui/uiHtmlDefaultCon
 import { uiCssDefaultContent } from '../defaultContentFiles/ui/uiCssDefaultContent';
 import { scriptContent } from '../defaultContentFiles/scripts/scriptDefaultContent';
 import { useEngineConfigStore } from '../../Tagger/useEngineConfigStore';
+import { joinProjectPath } from '../../common/utils/pathUtils';
 
 export type CreatableFileType = 'map' | 'prefab' | 'script' | 'ui' | 'dialog' | 'data';
 
@@ -114,17 +115,14 @@ export function useFileCreate() {
 		const extension = FILE_EXTENSIONS[creatingFileType];
 		const fileNameWithExt = trimmed.endsWith(extension) ? trimmed : trimmed + extension;
 		const baseName = fileNameWithExt.slice(0, -extension.length);
-
-		const projectPath = await window.api.pathUnion(currentProject.path, currentProject.name);
-		const relativePath = await window.api.pathUnion(projectPath, selectedFolder.path);
+		const tagPath = joinProjectPath(selectedFolder.path, fileNameWithExt);
 
 		if (creatingFileType === 'ui') {
 			const hiddenFolderName = `.${baseName}`;
-			const hiddenFolderPath = await window.api.pathUnion(relativePath, hiddenFolderName);
-			const hiddenFilePaths = await window.api.pathUnion(selectedFolder.path, hiddenFolderName);
+			const hiddenFilePaths = joinProjectPath(selectedFolder.path, hiddenFolderName);
 
-			const htmlRelativePath = await window.api.pathUnion(hiddenFilePaths, `${baseName}_HTML.rmli`);
-			const cssRelativePath = await window.api.pathUnion(hiddenFilePaths, `${baseName}_CSS.css`);
+			const htmlRelativePath = joinProjectPath(hiddenFilePaths, `${baseName}_HTML.rmli`);
+			const cssRelativePath = joinProjectPath(hiddenFilePaths, `${baseName}_CSS.css`);
 
 			const uiDescriptor = JSON.stringify(
 				{
@@ -136,24 +134,19 @@ export function useFileCreate() {
 				2
 			);
 
-			console.log(cssRelativePath);
-
-			const saves: Array<{ name: string; path: string; content: string; label: string }> = [
+			const saves: Array<{ path: string; content: string; label: string }> = [
 				{
-					name: fileNameWithExt,
-					path: relativePath,
+					path: tagPath,
 					content: uiDescriptor,
 					label: '.ui descriptor',
 				},
 				{
-					name: `${baseName}_HTML.rmli`,
-					path: hiddenFolderPath,
+					path: htmlRelativePath,
 					content: UI_HTML_DEFAULT_CONTENT(baseName, `${baseName}_CSS.css`),
 					label: 'HTML markup',
 				},
 				{
-					name: `${baseName}_CSS.css`,
-					path: hiddenFolderPath,
+					path: cssRelativePath,
 					content: UI_CSS_DEFAULT_CONTENT(baseName),
 					label: 'CSS stylesheet',
 				},
@@ -161,7 +154,9 @@ export function useFileCreate() {
 
 			for (const file of saves) {
 				try {
-					const result = await window.api.saveFileCompletePath(file.name, file.path, file.content);
+					const result = await window.api.saveFile(file.path, file.content, currentProject, {
+						createDirs: true,
+					});
 					if (!result.success) {
 						notify(
 							t('engine.notifications.error_title'),
@@ -177,22 +172,18 @@ export function useFileCreate() {
 					return;
 				}
 			}
-			const tagPath = await window.api.pathUnion(selectedFolder.path, fileNameWithExt);
 
 			addTag(baseName, tagPath);
 		} else {
 			const content = FILE_DEFAULT_CONTENT[creatingFileType](currentProject.defaultTilesize || 16);
 
 			try {
-				const result = await window.api.saveFileCompletePath(
-					fileNameWithExt,
-					relativePath,
-					content
-				);
+				const result = await window.api.saveFile(tagPath, content, currentProject, {
+					createDirs: true,
+				});
 				if (!result.success) {
 					notify(t('engine.notifications.error_title'), result.error ?? '', 'error');
 				} else {
-					const tagPath = await window.api.pathUnion(selectedFolder.path, fileNameWithExt);
 					addTag(baseName, tagPath);
 				}
 			} catch (error) {
