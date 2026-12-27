@@ -2,6 +2,7 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import FileList from './FileList';
+import { useFolderStore } from '../common/globalStores/useFolderStore';
 
 vi.mock('../common/utils/filesUtils', () => ({
 	getFileIcon: (type: string) => <span data-testid={`icon-${type}`}>{type}</span>,
@@ -65,6 +66,7 @@ describe('FileList', () => {
 
 	beforeEach(() => {
 		vi.clearAllMocks();
+		useFolderStore.getState().reset();
 
 		(window as any).api = {
 			showFileListContextMenu: vi.fn(),
@@ -320,5 +322,19 @@ describe('FileList', () => {
 
 		fireEvent.click(screen.getByText('Confirm Save'));
 		expect(mockHandleOpenFile).toHaveBeenCalled();
+	});
+
+	it('should apply focus and focused class when focusedFilePath matches a rendered file', () => {
+		mockUseFileWatcher.mockReturnValue({
+			files: [{ name: 'hero', path: 'hero.png', type: 'image' }],
+			isLoading: false,
+		});
+
+		useFolderStore.getState().setFocusedFilePath('hero.png');
+		render(<FileList />);
+
+		const item = screen.getByText('hero').closest('.files--item') as HTMLElement;
+		expect(item).toHaveClass('files--item-focused');
+		expect(document.activeElement).toBe(item);
 	});
 });

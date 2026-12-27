@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import './FileList.css';
 import { getFileIcon } from '../common/utils/filesUtils';
 import { useFileWatcher } from '../common/customHooks/useFileWatcher';
@@ -7,9 +8,22 @@ import { useFileActions } from './customHooks/useFileActions';
 import { useFileRename } from './customHooks/useFileRename';
 import { useFileEventListener } from './customHooks/useFileEventListener';
 import { useFileCreate, CREATABLE_TYPE_TO_ICON } from './customHooks/useFileCreate';
+import { useFolderStore } from '../common/globalStores/useFolderStore';
 
 export default function FileList() {
 	const { files, isLoading } = useFileWatcher();
+	const focusedFilePath = useFolderStore((state) => state.focusedFilePath);
+	const setFocusedFilePath = useFolderStore((state) => state.setFocusedFilePath);
+	const itemRefs = useRef<Map<string, HTMLDivElement>>(new Map());
+
+	useEffect(() => {
+		if (!focusedFilePath) return;
+		const el = itemRefs.current.get(focusedFilePath);
+		if (el) {
+			el.focus();
+			el.scrollIntoView?.({ block: 'nearest' });
+		}
+	}, [files, focusedFilePath]);
 
 	const {
 		showDeleteConfirm,
@@ -85,8 +99,17 @@ export default function FileList() {
 					{files.map((file, index) => (
 						<div
 							key={`${file.path}-${index}`}
-							className="files--item"
+							ref={(el) => {
+								if (el) {
+									itemRefs.current.set(file.path, el);
+								} else {
+									itemRefs.current.delete(file.path);
+								}
+							}}
+							tabIndex={0}
+							className={`files--item${focusedFilePath === file.path ? ' files--item-focused' : ''}`}
 							draggable
+							onClick={() => setFocusedFilePath(file.path)}
 							onDragStart={(e) => handleDragStart(e, file)}
 							onContextMenu={(e) => handleFileContextMenu(e, file)}
 							onDoubleClick={() => {

@@ -7,6 +7,7 @@ import ModalProject from '../Project/ModalProject';
 import FolderTree from '../Files/FolderTree';
 import FileList from '../Files/FileList';
 import CreateFile from '../common/components/createFile/CreateFile';
+import AddFile from '../common/components/addFile/AddFile';
 import Entity from '../Entity/Entity';
 import DebugTerminal from '../DebugTerminal/DebugTerminal';
 import { useLayoutResize, LIMITS } from './customHooks/useLayoutResize';
@@ -77,6 +78,7 @@ function Layout() {
 		<>
 			<ModalProject />
 			<CreateFile />
+			<AddFile />
 			<div className="content">
 				<div className={showDirtyGlow ? 'layout--toolbar-dirty' : undefined}>
 					<ToolBar />
