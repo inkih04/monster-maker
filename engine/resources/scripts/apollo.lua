@@ -9,7 +9,7 @@ local dialogVars = {
 
 
 function onStart(entity)
-  dialogs = Dialog.load(tags.dialogo)
+  dialogs = Dialog.load(Tags.dialogo)
 end
  
 function onUpdate(entity, deltaTime)
@@ -26,7 +26,7 @@ end
  
 function onInteract(entity, other)
         if not dialogStarted then
-            Dialog.open("dialogue_box", tags.text, dialogs[currentChain], dialogVars)
+            Dialog.open("dialogue_box", Tags.text, dialogs[currentChain], dialogVars)
             dialogStarted = true
         else
             local finished = Dialog.advance("dialogue_box")

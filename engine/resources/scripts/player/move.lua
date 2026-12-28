@@ -15,12 +15,12 @@ function onStart(entity)
     Save:load("save_test.json")
     local savedX = Save:get("player_x")
     local savedY = Save:get("player_y")
-    local moveComp = entity:getMove()
+    local moveComp = entity:getMovement()
     if savedX ~= nil and savedY ~= nil and moveComp then
         moveComp:move(Position.new(savedX, savedY))
     end
 
-    local posComp = entity:getPos()
+    local posComp = entity:getPosition()
     if posComp and MainCamera then
         MainCamera:setPosition(posComp.x, posComp.y)
     end
@@ -28,8 +28,8 @@ function onStart(entity)
 end
 
 function onUpdate(entity)
-    local posComp = entity:getPos()
-    local moveComp = entity:getMove()
+    local posComp = entity:getPosition()
+    local moveComp = entity:getMovement()
     if not posComp or not moveComp then return end
 
     local newX = posComp.x
