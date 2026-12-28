@@ -1,0 +1,14 @@
+<rml>
+<head>
+    <title>menu</title>
+    <link type="text/rcss" href="menu_CSS.css"/>
+</head>
+<body class="screen-container" data-model="pokemon_menu">
+    <div class="menu-box">
+        <div data-for="option, index : menu_options" class="menu-item" data-class-selected="menu_index == index">
+            <span class="menu-cursor">></span>
+            <span class="menu-text">{{ option }}</span>
+        </div>
+    </div>
+</body>
+</rml>
