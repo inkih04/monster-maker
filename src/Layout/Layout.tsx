@@ -125,7 +125,7 @@ function Layout() {
 					className="files"
 					style={{ flex: `0 0 ${filesHeight}px`, minHeight: LIMITS.filesHeight.min }}
 				>
-					{mode !== 'debug' && (
+					{mode !== 'debug' && mode !== 'build' && (
 						<div className="files-content">
 							<aside
 								className="files-menu"
@@ -139,7 +139,7 @@ function Layout() {
 							</aside>
 						</div>
 					)}
-					{isRunning && mode === 'debug' && (
+					{((isRunning && mode === 'debug') || mode === 'build') && (
 						<div className="layout--debugTerminal">
 							<DebugTerminal />
 						</div>

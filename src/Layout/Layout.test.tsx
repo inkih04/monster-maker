@@ -212,4 +212,12 @@ describe('Layout', () => {
 
         expect(mockResetEngineState).toHaveBeenCalled();
     });
+
+    it('should show DebugTerminal and hide files panel during build mode', () => {
+        setupStores({ runMode: 'build', isRunning: false });
+        render(<Layout />);
+
+        expect(screen.getByTestId('debug-terminal')).toBeInTheDocument();
+        expect(screen.queryByTestId('file-list')).not.toBeInTheDocument();
+    });
 });

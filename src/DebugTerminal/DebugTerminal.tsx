@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Check, Copy } from 'iconoir-react';
 import './DebugTerminal.css';
 import { EngineLog, LogLevel } from '../../global/types/engineLog';
+import { useEngineStore } from '../ToolBar/EngineGState';
 
 const MAX_LOGS = 500;
 
@@ -32,6 +34,11 @@ function DebugTerminal() {
 	const [logs, setLogs] = useState<EngineLog[]>([]);
 	const [activeFilters, setActiveFilters] = useState<Set<LogLevel>>(new Set(ALL_LEVELS));
 	const [copyState, setCopyState] = useState<CopyState>('idle');
+
+	const runMode = useEngineStore((state) => state.runMode);
+	const isCompiling = useEngineStore((state) => state.isCompiling);
+	const buildStatus = useEngineStore((state) => state.buildStatus);
+	const closeBuildTerminal = useEngineStore((state) => state.closeBuildTerminal);
 
 	const bodyRef = useRef<HTMLDivElement>(null);
 	const isAtBottomRef = useRef<boolean>(true);
@@ -146,6 +153,16 @@ function DebugTerminal() {
 				</div>
 
 				<div className="debugTerminal__actions">
+					{runMode === 'build' && (
+						<span
+							data-testid="debug-terminal-build-status"
+							className={`debugTerminal__buildStatus debugTerminal__buildStatus--${buildStatus}`}
+						>
+							{buildStatus === 'building' && 'Compiling...'}
+							{buildStatus === 'success' && '✓ Build succeeded'}
+							{buildStatus === 'error' && '✕ Build failed'}
+						</span>
+					)}
 					<button
 						type="button"
 						className={[
@@ -156,7 +173,17 @@ function DebugTerminal() {
 						disabled={visibleLogs.length === 0}
 						title="Copy visible logs to clipboard"
 					>
-						{copyState === 'copied' ? '✓ copied' : '⎘ copy'}
+						{copyState === 'copied' ? (
+							<>
+								<Check width={12} height={12} aria-hidden="true" />
+								<span>copied</span>
+							</>
+						) : (
+							<>
+								<Copy width={12} height={12} aria-hidden="true" />
+								<span>copy</span>
+							</>
+						)}
 					</button>
 					<button
 						type="button"
@@ -167,6 +194,18 @@ function DebugTerminal() {
 					>
 						✕ clear
 					</button>
+					{runMode === 'build' && (
+						<button
+							type="button"
+							data-testid="debug-terminal-close"
+							className="debugTerminal__action"
+							onClick={closeBuildTerminal}
+							disabled={isCompiling}
+							title="Close build terminal"
+						>
+							Close
+						</button>
+					)}
 				</div>
 			</div>
 

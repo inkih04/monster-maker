@@ -12,6 +12,9 @@ import { useCodeEditorStore } from '../../CodeEditor/CodeEditorGState';
 import { useNotify } from '../components/toast/ToastContext';
 import { useAddFileStore } from '../globalStores/useAddFileStore';
 
+vi.mock('react-i18next', () => ({
+	useTranslation: () => ({ t: (key: string) => key }),
+}));
 vi.mock('../globalStores/useFileToBeCreated', () => ({ useFileToBeCreatedStore: vi.fn() }));
 vi.mock('../../Map/MapGState', () => ({ useMapStore: vi.fn() }));
 vi.mock('../../Project/ProjectConfigGState', () => ({ useProjectStore: vi.fn() }));
@@ -23,15 +26,31 @@ vi.mock('../components/toast/ToastContext', () => ({ useNotify: vi.fn() }));
 
 let onSaveCallback: (() => Promise<void> | void) | null = null;
 let onAddNewFileCallback: (() => void) | null = null;
+let onCompileEngineCallback: (() => void) | null = null;
+let onBuildFinishedCallback: ((result: { success: boolean; error?: string }) => void) | null = null;
 const noopUnsub = () => () => {};
 const mockSaveFile = vi.fn();
+const mockCompileEngine = vi.fn();
 
 (window as any).api = {
 	saveFile: mockSaveFile,
+	compileEngine: mockCompileEngine,
 	onExportMapRequest: noopUnsub,
 	onCompressMapsRequest: noopUnsub,
 	onDecompressMapsRequest: noopUnsub,
 	onCreateNewFile: noopUnsub,
+	onCompileEngineRequest: vi.fn((cb: () => void) => {
+		onCompileEngineCallback = cb;
+		return () => {
+			onCompileEngineCallback = null;
+		};
+	}),
+	onEngineBuildFinished: vi.fn((cb: (result: { success: boolean; error?: string }) => void) => {
+		onBuildFinishedCallback = cb;
+		return () => {
+			onBuildFinishedCallback = null;
+		};
+	}),
 	onAddNewFile: vi.fn((cb: () => void) => {
 		onAddNewFileCallback = cb;
 		return () => {
@@ -56,7 +75,18 @@ describe('FileListener onSaveFile (baseline)', () => {
 	const mockSetExtension = vi.fn();
 	const mockSetContent = vi.fn();
 
-	const engineState: any = { editorMode: 'map', codeEditorMode: null, reset: vi.fn() };
+	const mockStartCompiling = vi.fn();
+	const mockFinishCompiling = vi.fn();
+	const mockNotify = vi.fn();
+	const engineState: any = {
+		editorMode: 'map',
+		codeEditorMode: null,
+		isCompiling: false,
+		isRunning: false,
+		startCompiling: mockStartCompiling,
+		finishCompiling: mockFinishCompiling,
+		reset: vi.fn(),
+	};
 	const codeState: any = {
 		openFile: null,
 		openUiFile: null,
@@ -68,13 +98,18 @@ describe('FileListener onSaveFile (baseline)', () => {
 		vi.clearAllMocks();
 		onSaveCallback = null;
 		onAddNewFileCallback = null;
+		onCompileEngineCallback = null;
+		onBuildFinishedCallback = null;
 		useAddFileStore.getState().close();
 		engineState.editorMode = 'map';
 		engineState.codeEditorMode = null;
+		engineState.isCompiling = false;
+		engineState.isRunning = false;
 		codeState.openFile = null;
 		codeState.openUiFile = null;
 
-		(useNotify as any).mockReturnValue({ notify: vi.fn() });
+		(useNotify as any).mockReturnValue({ notify: mockNotify });
+		mockCompileEngine.mockResolvedValue({ success: true });
 		(useProjectStore as any).mockImplementation((sel: any) =>
 			sel({ currentProject: project, reset: vi.fn() })
 		);
@@ -177,5 +212,41 @@ describe('FileListener onSaveFile (baseline)', () => {
 
 		expect(useAddFileStore.getState().isOpen).toBe(true);
 		expect(mockSetOpen).not.toHaveBeenCalled();
+	});
+
+	it('opens build terminal, triggers compileEngine, and handles build completion notification', async () => {
+		vi.useFakeTimers();
+		try {
+			render(<FileListener />);
+
+			act(() => {
+				onCompileEngineCallback?.();
+			});
+
+			expect(mockStartCompiling).toHaveBeenCalledTimes(1);
+			expect(mockNotify).toHaveBeenCalledWith(
+				'engine.notifications.title',
+				'engine.notifications.compile_start',
+				'success'
+			);
+
+			await act(async () => {
+				vi.runOnlyPendingTimers();
+			});
+			expect(mockCompileEngine).toHaveBeenCalledWith(project);
+
+			act(() => {
+				onBuildFinishedCallback?.({ success: true });
+			});
+			expect(mockFinishCompiling).toHaveBeenCalledWith(true);
+			expect(mockNotify).toHaveBeenCalledWith(
+				'engine.notifications.title',
+				'engine.notifications.compile_success',
+				'success',
+				4000
+			);
+		} finally {
+			vi.useRealTimers();
+		}
 	});
 });

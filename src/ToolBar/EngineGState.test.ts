@@ -139,4 +139,21 @@ describe('useEngineStore', () => {
 		expect(state.paused).toBe(false);
 		expect(consoleSpy).toHaveBeenCalledWith('Engine state reset');
 	});
+
+	it('should manage compiling build terminal state lifecycle', () => {
+		useEngineStore.getState().startCompiling();
+		expect(useEngineStore.getState().isCompiling).toBe(true);
+		expect(useEngineStore.getState().buildStatus).toBe('building');
+		expect(useEngineStore.getState().runMode).toBe('build');
+
+		useEngineStore.getState().finishCompiling(true);
+		expect(useEngineStore.getState().isCompiling).toBe(false);
+		expect(useEngineStore.getState().buildStatus).toBe('success');
+		expect(useEngineStore.getState().runMode).toBe('build');
+
+		useEngineStore.getState().closeBuildTerminal();
+		expect(useEngineStore.getState().isCompiling).toBe(false);
+		expect(useEngineStore.getState().buildStatus).toBe('idle');
+		expect(useEngineStore.getState().runMode).toBeNull();
+	});
 });
