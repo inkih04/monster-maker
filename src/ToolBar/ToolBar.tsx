@@ -234,6 +234,7 @@ function ToolBar() {
 		<div className="tools-container">
 			<div className="tools">
 				<button
+					data-testid="tool-entity"
 					className={`tool-button ${activeTool === 'entity' ? 'active' : ''}`}
 					onClick={() => setActiveTool('entity')}
 				>
@@ -241,6 +242,7 @@ function ToolBar() {
 				</button>
 
 				<button
+					data-testid="tool-eraser"
 					className={`tool-button ${activeTool === 'eraser' ? 'active' : ''}`}
 					onClick={() => setActiveTool('eraser')}
 				>
@@ -248,6 +250,7 @@ function ToolBar() {
 				</button>
 
 				<button
+					data-testid="tool-brush"
 					className={`tool-button ${activeTool === 'brush' ? 'active' : ''}`}
 					onClick={() => setActiveTool('brush')}
 				>
@@ -255,6 +258,7 @@ function ToolBar() {
 				</button>
 
 				<button
+					data-testid="tool-select"
 					className={`tool-button ${activeTool === 'select' ? 'active' : ''}`}
 					onClick={() => setActiveTool('select')}
 				>
@@ -262,6 +266,7 @@ function ToolBar() {
 				</button>
 
 				<button
+					data-testid="tool-area-copy"
 					className={`tool-button ${activeTool === 'area-copy' ? 'active' : ''}`}
 					onClick={handleSelectAreaCopy}
 				>
@@ -272,26 +277,27 @@ function ToolBar() {
 				{runMode === 'debug' && (
 					<>
 						{isPaused && (
-							<button onClick={doPause} className={`tool-button`}>
+							<button data-testid="engine-resume" onClick={doPause} className={`tool-button`}>
 								<Play className="play-button" />
 							</button>
 						)}
 						{!isPaused && (
-							<button onClick={doPause} className={`tool-button`}>
+							<button data-testid="engine-pause" onClick={doPause} className={`tool-button`}>
 								<Pause className="pause-button2" />
 							</button>
 						)}
-						<button onClick={handleStop} className="tool-button">
+						<button data-testid="engine-stop" onClick={handleStop} className="tool-button">
 							<Square className="pause-button" />
 						</button>
 					</>
 				)}
 				{runMode === 'play' && (
 					<>
-						<button onClick={handleStop} className="tool-button">
+						<button data-testid="engine-stop" onClick={handleStop} className="tool-button">
 							<Square className="pause-button" />
 						</button>
 						<button
+							data-testid="engine-debug"
 							onClick={handleDebug}
 							className={`tool-button ${shouldDisableDebug() ? 'disabled' : ''}`}
 							disabled={shouldDisableDebug()}
@@ -303,6 +309,7 @@ function ToolBar() {
 				{runMode !== 'debug' && runMode !== 'play' && (
 					<>
 						<button
+							data-testid="engine-play"
 							onClick={handlePlay}
 							className={`tool-button ${shouldDisablePlay() ? 'disabled' : ''}`}
 							disabled={shouldDisablePlay()}
@@ -310,6 +317,7 @@ function ToolBar() {
 							<Play className="play-button" />
 						</button>
 						<button
+							data-testid="engine-debug"
 							onClick={handleDebug}
 							className={`tool-button ${shouldDisableDebug() ? 'disabled' : ''}`}
 							disabled={shouldDisableDebug()}
@@ -320,6 +328,7 @@ function ToolBar() {
 				)}
 				{editorMode === 'map' && (
 					<button
+						data-testid="editor-mode-code"
 						onClick={() => changeEditorMode('code')}
 						className={`tool-button ${isTranslateMode ? 'disabled' : ''}`}
 						disabled={isTranslateMode}
@@ -329,6 +338,7 @@ function ToolBar() {
 				)}
 				{editorMode === 'code' && (
 					<button
+						data-testid="editor-mode-map"
 						onClick={() => changeEditorMode('map')}
 						className={`tool-button ${isTranslateMode ? 'disabled' : ''}`}
 						disabled={isTranslateMode}
@@ -338,6 +348,7 @@ function ToolBar() {
 				)}
 
 				<button
+					data-testid="editor-mode-translate"
 					onClick={() => changeTranslateMode(!isTranslateMode)}
 					className={`tool-button ${isTranslateMode ? 'active' : ''}`}
 				>
@@ -346,6 +357,7 @@ function ToolBar() {
 			</div>
 			<div className="other-tools">
 				<button
+					data-testid="tool-redo"
 					onClick={() => {
 						doRedo();
 					}}
@@ -355,6 +367,7 @@ function ToolBar() {
 					<Redo />
 				</button>
 				<button
+					data-testid="tool-undo"
 					onClick={() => {
 						doUndo();
 					}}

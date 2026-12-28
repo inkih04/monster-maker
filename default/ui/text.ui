@@ -1,0 +1,5 @@
+{
+  "htmlPath": "resources/ui/.text/text_HTML.rmli",
+  "cssPath": "resources/ui/.text/text_CSS.css",
+  "scriptPath": "resources/textoLua.lua"
+}

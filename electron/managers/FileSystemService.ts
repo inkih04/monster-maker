@@ -341,4 +341,23 @@ export class FileSystemService {
 			return false;
 		}
 	}
+
+	public copyDirectoryRecursive(srcDir: string, destDir: string): boolean {
+		try {
+			if (!this.exists(srcDir)) {
+				console.error(`Source directory does not exist: ${srcDir}`);
+				return false;
+			}
+
+			if (!this.exists(destDir)) {
+				fs.mkdirSync(destDir, { recursive: true });
+			}
+
+			fs.cpSync(srcDir, destDir, { recursive: true });
+			return true;
+		} catch (error) {
+			console.error(`Error copying directory recursively:`, error);
+			return false;
+		}
+	}
 }
