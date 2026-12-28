@@ -10,6 +10,9 @@ Creado como parte de mi trabajo de final de grado (TFG) en la Facultad de Ingien
 ![C++](https://img.shields.io/badge/C++-17/20-00599C.svg)
 ![Electron](https://img.shields.io/badge/Electron-latest-47848F.svg)
 ![React](https://img.shields.io/badge/React-18+-61DAFB.svg)
+[![Docs (EN)](https://img.shields.io/badge/docs-English-8b5cf6.svg)](https://inkih04.github.io/monster-maker/)
+
+> 📚 **Documentation (in English):** [https://inkih04.github.io/monster-maker/](https://inkih04.github.io/monster-maker/) — Guides, Architecture & UML Diagrams (Mermaid), and Lua API Reference.
 
 ---
 
