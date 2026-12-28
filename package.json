@@ -14,7 +14,10 @@
 		"test:run": "vitest run",
 		"test:ui": "vitest --ui",
 		"test:coverage": "vitest run --coverage",
-		"e2e": "playwright test"
+		"e2e": "playwright test",
+		"docs:dev": "npm --prefix docs run dev",
+		"docs:build": "npm --prefix docs run build",
+		"docs:preview": "npm --prefix docs run preview"
 	},
 	"dependencies": {
 		"@monaco-editor/react": "^4.7.0",

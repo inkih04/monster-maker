@@ -49,6 +49,8 @@ dist-electron/
 out/
 release/
 release-sdk/
+docs/.vitepress/cache/
+docs/.vitepress/dist/
 temp/
 *.asar
 *.asar.unpacked/
