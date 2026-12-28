@@ -1,6 +1,6 @@
 
 function onStart(self, props)
-    local anim = self:getAnim()
+    local anim = self:getAnimation()
     if anim then
         anim:play(props.animation, true)
     end

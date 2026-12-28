@@ -39,7 +39,7 @@ end
 function Core.centerCameraOn(entity)
     if not MainCamera then return end
     
-    local posComp = entity:getPos()
+    local posComp = entity:getPosition()
     if not posComp then return end
 
     local halfW = MainCamera:getWidth() / 2

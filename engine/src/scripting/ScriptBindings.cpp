@@ -22,6 +22,19 @@
 #include "ColliderComponent.h"
 #include "PersistenceComponent.h"
 
+namespace {
+    template <typename T>
+    T* getComponentOrWarn(Entity& e, ComponentsType type, const char* name) {
+        auto* comp = e.getComponent(type);
+        if (!comp) {
+            std::cout << "[ENGINE][WARNING] Trying to access a component that the entity does not have: "
+                      << name << std::endl;
+            return nullptr;
+        }
+        return static_cast<T*>(comp);
+    }
+}
+
 void ScriptBindings::registerStatic(sol::state& lua, SessionManager& sessionManager, SaveManager& save_manager, DataManager& dataManager) {
     registerKeys(lua);
     registerInputManager(lua);
@@ -98,7 +111,7 @@ void ScriptBindings::registerConfigTags(sol::state& lua) {
     for (const auto& [name, path] : EditorConfig::getInstance().getTags()) {
         tagsTable[name] = path;
     }
-    lua["tags"] = tagsTable;
+    lua["Tags"] = tagsTable;
 }
 
 void ScriptBindings::registerUiManager(sol::state& lua) {
@@ -251,7 +264,7 @@ void ScriptBindings::registerDialog(sol::state& lua) {
         return DialogManager::getInstance().getSelectedTarget(id);
     };
 
-    dialog["jump"] = [](const std::string& id, const std::string& chainId) -> bool {
+    dialog["jumpToChain"] = [](const std::string& id, const std::string& chainId) -> bool {
         return DialogManager::getInstance().jumpToChain(id, chainId);
     };
 
@@ -271,7 +284,7 @@ void ScriptBindings::registerLocalization(sol::state& lua) {
         return LocalizationManager::getInstance().get(key);
     };
 
-    lang["current"] = []() -> const std::string& {
+    lang["getCurrent"] = []() -> const std::string& {
         return LocalizationManager::getInstance().getCurrentLang();
     };
 }
@@ -287,18 +300,18 @@ void ScriptBindings::registerBordersMapService(sol::state& lua) {
 
 void ScriptBindings::registerAnimationComponent(sol::state& lua) {
     lua.new_usertype<AnimationComponent>("AnimationComponent",
-        "setSet",  &AnimationComponent::setActiveSet,
-        "getSet",  &AnimationComponent::getActiveSet,
+        "setActiveSet", &AnimationComponent::setActiveSet,
+        "getActiveSet", &AnimationComponent::getActiveSet,
         "play", [](AnimationComponent& anim, const std::string& name, sol::optional<bool> forceRestart) {
             anim.play(name, forceRestart.value_or(false));
         },
         "pause",  &AnimationComponent::pause,
         "resume", &AnimationComponent::resume,
         "stop",   &AnimationComponent::stop,
-        "isPlaying",   &AnimationComponent::isPlaying,
-        "currentAnim", &AnimationComponent::getCurrentAnimationName,
-        "setIsActive", &AnimationComponent::setIsActive,
-        "getIsActive", &AnimationComponent::isActive
+        "isPlaying",           &AnimationComponent::isPlaying,
+        "getCurrentAnimation", &AnimationComponent::getCurrentAnimationName,
+        "setActive",           &AnimationComponent::setIsActive,
+        "isActive",            &AnimationComponent::isActive
     );
 }
 
@@ -308,7 +321,9 @@ void ScriptBindings::registerAudioService(sol::state& lua) {
         "playMusic", [](AudioService& self, const std::string& path, sol::optional<bool> loop) {
             self.playMusic(EditorConfig::getInstance().getTag(path), loop.value_or(true));
         },
-        "playSound", &AudioService::playSound,
+        "playSound", [](AudioService& self, const std::string& path) {
+            self.playSound(EditorConfig::getInstance().getTag(path));
+        },
         "stopMusic", &AudioService::stopMusic,
         "pauseMusic", &AudioService::pauseMusic,
         "setMasterVolume", &AudioService::setMasterVolume,
@@ -324,7 +339,7 @@ void ScriptBindings::registerDynamic(sol::state& lua, Camera* camera, EntityMana
     lua["MainCamera"] = camera;
     lua["Borders"]    = entityManager.getBordersMapService();
 
-    lua.set_function("GetEntity", [&entityManager](EntityTag tag) -> Entity* {
+    lua.set_function("getEntity", [&entityManager](EntityTag tag) -> Entity* {
         auto entities = entityManager.getEntitiesByTag(tag);
         return entities.empty() ? nullptr : entities[0];
     });
@@ -340,61 +355,26 @@ void ScriptBindings::registerEntity(sol::state& lua) {
         "getId", &Entity::getId,
         "getTag", &Entity::getEntityTag,
         "disable", &Entity::disableEntity,
-        "getPos", [](Entity& e) -> PositionComponent* {
-            auto* comp = e.getComponent(ComponentsType::POSITION);
-            if (!comp) {
-                std::cout << "[ENGINE][WARNING] Trying to access a component that the entity does not have: PositionComponent" << std::endl;
-                return nullptr;
-            }
-            return static_cast<PositionComponent*>(comp);
+        "getPosition", [](Entity& e) -> PositionComponent* {
+            return getComponentOrWarn<PositionComponent>(e, ComponentsType::POSITION, "PositionComponent");
         },
-        "getMove", [](Entity& e) -> MovementComponent* {
-            auto* comp = e.getComponent(ComponentsType::MOVEMENT);
-            if (!comp) {
-                std::cout << "[ENGINE][WARNING] Trying to access a component that the entity does not have: MovementComponent" << std::endl;
-                return nullptr;
-            }
-            return static_cast<MovementComponent*>(comp);
+        "getMovement", [](Entity& e) -> MovementComponent* {
+            return getComponentOrWarn<MovementComponent>(e, ComponentsType::MOVEMENT, "MovementComponent");
         },
         "getRender", [](Entity& e) -> RenderComponent* {
-            auto* comp = e.getComponent(ComponentsType::RENDER);
-            if (!comp) {
-                std::cout << "[ENGINE][WARNING] Trying to access a component that the entity does not have: RenderComponent" << std::endl;
-                return nullptr;
-            }
-            return static_cast<RenderComponent*>(comp);
+            return getComponentOrWarn<RenderComponent>(e, ComponentsType::RENDER, "RenderComponent");
         },
-        "getAnim", [](Entity& e) -> AnimationComponent* {
-            auto* comp = e.getComponent(ComponentsType::ANIMATION);
-            if (!comp) {
-                std::cout << "[ENGINE][WARNING] Trying to access a component that the entity does not have: AnimationComponent" << std::endl;
-                return nullptr;
-            }
-            return static_cast<AnimationComponent*>(comp);
+        "getAnimation", [](Entity& e) -> AnimationComponent* {
+            return getComponentOrWarn<AnimationComponent>(e, ComponentsType::ANIMATION, "AnimationComponent");
         },
-        "getInteract", [](Entity& e) -> InteractionComponent* {
-            auto* comp = e.getComponent(ComponentsType::INTERACTION);
-            if (!comp) {
-                std::cout << "[ENGINE][WARNING] Trying to access a component that the entity does not have: InteractionComponent" << std::endl;
-                return nullptr;
-            }
-            return static_cast<InteractionComponent*>(comp);
+        "getInteraction", [](Entity& e) -> InteractionComponent* {
+            return getComponentOrWarn<InteractionComponent>(e, ComponentsType::INTERACTION, "InteractionComponent");
         },
         "getCollider", [](Entity& e) -> CollisionComponent* {
-            auto* comp = e.getComponent(ComponentsType::COLLIDER);
-            if (!comp) {
-                std::cout << "[ENGINE][WARNING] Trying to access a component that the entity does not have: CollisionComponent" << std::endl;
-                return nullptr;
-            }
-            return static_cast<CollisionComponent*>(comp);
+            return getComponentOrWarn<CollisionComponent>(e, ComponentsType::COLLIDER, "CollisionComponent");
         },
         "getPersistence", [](Entity& e) -> PersistentComponent* {
-            auto* comp = e.getComponent(ComponentsType::PERSISTENCE);
-            if (!comp) {
-                std::cout << "[ENGINE][WARNING] Trying to access a component that the entity does not have: PersistentComponent" << std::endl;
-                return nullptr;
-            }
-            return static_cast<PersistentComponent*>(comp);
+            return getComponentOrWarn<PersistentComponent>(e, ComponentsType::PERSISTENCE, "PersistentComponent");
         },
         "interact", [](Entity& e) {
             auto* service = e.getInteractionService();
@@ -402,27 +382,39 @@ void ScriptBindings::registerEntity(sol::state& lua) {
                 service->tryInteract(&e);
             }
         },
-        "addPosition", [](Entity& e, float x, float y) {
-            e.addComponent(ComponentsType::POSITION, std::make_unique<PositionComponent>(x, y));
+        "addPosition", [](Entity& e, float x, float y) -> PositionComponent* {
+            auto pos = std::make_unique<PositionComponent>(x, y);
+            PositionComponent* ptr = pos.get();
+            e.addComponent(ComponentsType::POSITION, std::move(pos));
+            return ptr;
         },
         "addRender", [](Entity& e, const std::string& spriteSheetPath,
                          sol::optional<float> x, sol::optional<float> y,
                          sol::optional<float> w, sol::optional<float> h,
-                         sol::optional<float> width, sol::optional<float> height) {
+                         sol::optional<float> width, sol::optional<float> height) -> RenderComponent* {
             int shaderMode = EditorConfig::getInstance().getShaderMode("default");
-            e.addComponent(ComponentsType::RENDER, std::make_unique<RenderComponent>(
+            auto render = std::make_unique<RenderComponent>(
                 EditorConfig::getInstance().getTag(spriteSheetPath),
                 x.value_or(-1.0f), y.value_or(-1.0f),
                 w.value_or(-1.0f), h.value_or(-1.0f),
                 width.value_or(32.0f), height.value_or(32.0f),
                 shaderMode
-            ));
+            );
+            RenderComponent* ptr = render.get();
+            e.addComponent(ComponentsType::RENDER, std::move(render));
+            return ptr;
         },
-        "addMovement", [](Entity& e) {
-            e.addComponent(ComponentsType::MOVEMENT, std::make_unique<MovementComponent>());
+        "addMovement", [](Entity& e) -> MovementComponent* {
+            auto movement = std::make_unique<MovementComponent>();
+            MovementComponent* ptr = movement.get();
+            e.addComponent(ComponentsType::MOVEMENT, std::move(movement));
+            return ptr;
         },
-        "addInteraction", [](Entity& e) {
-            e.addComponent(ComponentsType::INTERACTION, std::make_unique<InteractionComponent>());
+        "addInteraction", [](Entity& e) -> InteractionComponent* {
+            auto interaction = std::make_unique<InteractionComponent>();
+            InteractionComponent* ptr = interaction.get();
+            e.addComponent(ComponentsType::INTERACTION, std::move(interaction));
+            return ptr;
         },
         "addAnimation", [](Entity& e) -> AnimationComponent* {
             auto anim = std::make_unique<AnimationComponent>();
@@ -442,8 +434,11 @@ void ScriptBindings::registerEntity(sol::state& lua) {
             e.addComponent(ComponentsType::COLLIDER, std::move(collider));
             return ptr;
         },
-        "addPersistence", [](Entity& e, const std::string& saveFlag) {
-            e.addComponent(ComponentsType::PERSISTENCE, std::make_unique<PersistentComponent>(saveFlag));
+        "addPersistence", [](Entity& e, const std::string& saveFlag) -> PersistentComponent* {
+            auto persistence = std::make_unique<PersistentComponent>(saveFlag);
+            PersistentComponent* ptr = persistence.get();
+            e.addComponent(ComponentsType::PERSISTENCE, std::move(persistence));
+            return ptr;
         }
     );
 }
@@ -460,6 +455,7 @@ void ScriptBindings::registerCamera(sol::state& lua) {
             c.setPosition(glm::vec2(x, y));
         },
         "setZoom",    &Camera::setZoom,
+        "getZoom",    &Camera::getZoom,
         "getPosition",&Camera::getPosition,
         "getWidth",   &Camera::getWidth,
         "getHeight",  &Camera::getHeight
@@ -520,9 +516,9 @@ void ScriptBindings::registerEntityManager(sol::state& lua) {
             em.registerCollisionEntity(entity);
         },
 
-        "hasLineOfSight", [](EntityManager& em, Entity* entity, Direction direction,sol::optional<int> maxRange) -> Entity*{
+        "getEntityInLineOfSight", [](EntityManager& em, Entity* entity, Direction direction, sol::optional<int> maxRange) -> Entity* {
                 if (!entity) {
-                    std::cout << "[ENGINE][WARNING] World:hasLineOfSight called with nil entity." << std::endl;
+                    std::cout << "[ENGINE][WARNING] World:getEntityInLineOfSight called with nil entity." << std::endl;
                     return nullptr;
                 }
                 return em.getCollisionService()->getEntityInLineOfSight(entity, direction, maxRange.value_or(10));
@@ -578,31 +574,44 @@ void ScriptBindings::registerComponents(sol::state& lua) {
     registerPositionComponent(lua);
     registerMovementComponent(lua);
     registerRenderComponent(lua);
+    registerColliderComponent(lua);
     registerInteractionComponent(lua);
     registerAnimationComponent(lua);
     registerPersistentComponent(lua);
     registerComponentsTypeEnum(lua);
 }
 
+void ScriptBindings::registerColliderComponent(sol::state& lua) {
+    lua.new_usertype<CollisionComponent>("CollisionComponent",
+        "getWidth",   &CollisionComponent::getWidth,
+        "getHeight",  &CollisionComponent::getHeight,
+        "getOffsetX", &CollisionComponent::getOffsetX,
+        "getOffsetY", &CollisionComponent::getOffsetY,
+        "isTrigger",  &CollisionComponent::getIsTrigger,
+        "setActive",  &CollisionComponent::setIsActive,
+        "isActive",   &CollisionComponent::isActive
+    );
+}
+
 void ScriptBindings::registerInteractionComponent(sol::state& lua) {
     lua.new_usertype<InteractionComponent>("InteractionComponent",
-        "setIsActive", &InteractionComponent::setIsActive,
-        "getIsActive", &InteractionComponent::isActive
+        "setActive", &InteractionComponent::setIsActive,
+        "isActive",  &InteractionComponent::isActive
     );
 }
 
 void ScriptBindings::registerRenderComponent(sol::state& lua) {
     lua.new_usertype<RenderComponent>("RenderComponent",
-        "setIsActive", &RenderComponent::setIsActive,
-        "getIsActive", &RenderComponent::isActive
+        "setActive", &RenderComponent::setIsActive,
+        "isActive",  &RenderComponent::isActive
     );
 }
 
- void ScriptBindings::registerPersistentComponent(sol::state& lua) {
+void ScriptBindings::registerPersistentComponent(sol::state& lua) {
     lua.new_usertype<PersistentComponent>("PersistentComponent",
         "getSaveFlag", &PersistentComponent::get_save_flag,
-        "setIsActive", &PersistentComponent::setIsActive,
-        "getIsActive", &PersistentComponent::isActive
+        "setActive",   &PersistentComponent::setIsActive,
+        "isActive",    &PersistentComponent::isActive
     );
 }
 
@@ -625,17 +634,21 @@ void ScriptBindings::registerPositionComponent(sol::state& lua) {
         "x", sol::readonly_property([](PositionComponent& p) { return p.getPosition().x; }),
         "y", sol::readonly_property([](PositionComponent& p) { return p.getPosition().y; }),
         "direction", sol::property(&PositionComponent::getDirection, &PositionComponent::setDirection),
-        "get", &PositionComponent::getPosition,
-        "setIsActive", &PositionComponent::setIsActive,
-        "getIsActive", &PositionComponent::isActive
+        "getPosition", &PositionComponent::getPosition,
+        "setPosition", sol::overload(
+            [](PositionComponent& p, float x, float y) { p.setPosition(x, y); },
+            [](PositionComponent& p, const Position& pos) { p.setPosition(pos); }
+        ),
+        "setActive", &PositionComponent::setIsActive,
+        "isActive",  &PositionComponent::isActive
     );
 }
 
 void ScriptBindings::registerMovementComponent(sol::state& lua) {
     lua.new_usertype<MovementComponent>("MovementComponent",
-        "move", &MovementComponent::move,
-        "setIsActive", &MovementComponent::setIsActive,
-        "getIsActive", &MovementComponent::isActive
+        "move",      &MovementComponent::move,
+        "setActive", &MovementComponent::setIsActive,
+        "isActive",  &MovementComponent::isActive
     );
 }
 

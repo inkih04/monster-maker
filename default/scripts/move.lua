@@ -14,12 +14,12 @@ function onStart(entity)
 end
 
 function onUpdate(entity)
-    local posComp = entity:getPos()
-    local moveComp = entity:getMove()
+    local posComp = entity:getPosition()
+    local moveComp = entity:getMovement()
     if not posComp or not moveComp then return end
 
     if Input:isKeyPressed(Keys.C) then
-            isMenuOpen, menuIndex = Core.toggleMenu(entity, "pokemon_menu", tags.menu, menuOptions)
+            isMenuOpen, menuIndex = Core.toggleMenu(entity, "pokemon_menu", Tags.menu, menuOptions)
         end
 
         if isMenuOpen then
@@ -27,8 +27,8 @@ function onUpdate(entity)
             if Input:isKeyPressed(Keys.Z) then
                 local seleccion = menuOptions[menuIndex + 1]
                 if seleccion == "Guardar" then
-                    Save:set("player_x", entity:getPos().x)
-                    Save:set("player_y", entity:getPos().y)
+                    Save:set("player_x", entity:getPosition().x)
+                    Save:set("player_y", entity:getPosition().y)
                     Save:commit("save_test.json")
                 elseif seleccion == "Salir" then
                     isMenuOpen, menuIndex = Core.toggleMenu(entity, "pokemon_menu")

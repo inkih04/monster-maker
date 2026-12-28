@@ -451,12 +451,12 @@ export function registerLuaCompletions(monaco: typeof Monaco) {
 
 				fn(
 					monaco,
-					'GetEntity',
-					'GetEntity(EntityTag.${1:PLAYER})',
-					'GetEntity(tag) → Entity',
+					'getEntity',
+					'getEntity(EntityTag.${1:PLAYER})',
+					'getEntity(tag) → Entity | nil',
 					range
 				),
-				fn(monaco, 'loadMap', 'loadMap(${1:tags.mapName})', 'loadMap(path)', range),
+				fn(monaco, 'loadMap', 'loadMap(${1:Tags.mapName})', 'loadMap(path)', range),
 				fn(
 					monaco,
 					'Input.isKeyDown',
@@ -469,6 +469,13 @@ export function registerLuaCompletions(monaco: typeof Monaco) {
 					'Input.isKeyPressed',
 					'Input:isKeyPressed(Keys.${1:W})',
 					'Input:isKeyPressed(key) → bool',
+					range
+				),
+				fn(
+					monaco,
+					'Input.getAxis2D',
+					'Input:getAxis2D(Keys.${1:W}, Keys.${2:S}, Keys.${3:A}, Keys.${4:D}, ${5:false})',
+					'Input:getAxis2D(up, down, left, right, normalize?) → vec2',
 					range
 				),
 
@@ -509,19 +516,28 @@ export function registerLuaCompletions(monaco: typeof Monaco) {
 
 				fn(
 					monaco,
+					'Position.new',
+					'Position.new(${1:x}, ${2:y})',
+					'Position.new(x, y) → Position',
+					range
+				),
+				fn(
+					monaco,
+					'vec2.new',
+					'vec2.new(${1:x}, ${2:y})',
+					'vec2.new(x, y) → vec2',
+					range
+				),
+
+				fn(
+					monaco,
 					'MainCamera.setPosition',
 					'MainCamera:setPosition(${1:x}, ${2:y})',
 					'setPosition(x, y)',
 					range
 				),
-				fn(
-					monaco,
-					'MainCamera.lerpTo',
-					'MainCamera:lerpTo(${1:x}, ${2:y}, ${3:alpha})',
-					'lerpTo(x, y, alpha)',
-					range
-				),
 				fn(monaco, 'MainCamera.setZoom', 'MainCamera:setZoom(${1:zoom})', 'setZoom(zoom)', range),
+				fn(monaco, 'MainCamera.getZoom', 'MainCamera:getZoom()', 'getZoom() → number', range),
 				fn(
 					monaco,
 					'MainCamera.getPosition',
@@ -569,9 +585,9 @@ export function registerLuaCompletions(monaco: typeof Monaco) {
 				),
 				fn(
 					monaco,
-					'World.hasLineOfSight',
-					'World:hasLineOfSight(${1:entity}, Direction.${2:RIGHT}, ${3:10})',
-					'hasLineOfSight(entity, direction, maxRange?) → Entity | nil',
+					'World.getEntityInLineOfSight',
+					'World:getEntityInLineOfSight(${1:entity}, Direction.${2:RIGHT}, ${3:10})',
+					'getEntityInLineOfSight(entity, direction, maxRange?) → Entity | nil',
 					range
 				),
 
@@ -585,32 +601,48 @@ export function registerLuaCompletions(monaco: typeof Monaco) {
 				fn(
 					monaco,
 					'Borders.clampCamera',
-					'Borders:clampCamera(${1:pos})',
-					'clampCamera(pos)',
+					'Borders:clampCamera(${1:pos}, ${2:halfW}, ${3:halfH})',
+					'clampCamera(pos, halfW, halfH) → Position',
 					range
 				),
 
 				fn(
 					monaco,
 					'UI.open',
-					'UI:open("${1:id}", tags.${2:uiFile})',
-					'open(id, uiFilePath) → UiDocument',
+					'UI:open("${1:id}", Tags.${2:uiFile}, ${3:{}})',
+					'open(id, uiFilePath, data?) → UiDocument',
 					range
 				),
 				fn(monaco, 'UI.close', 'UI:close("${1:id}")', 'close(id)', range),
 				fn(monaco, 'UI.isOpen', 'UI:isOpen("${1:id}")', 'isOpen(id) → bool', range),
 				fn(monaco, 'UI.get', 'UI:get("${1:id}")', 'get(id) → UiDocument', range),
 
+				fn(monaco, 'doc.isOpen', '${1:doc}:isOpen()', 'isOpen() → bool', range),
+				fn(monaco, 'doc.close', '${1:doc}:close()', 'close()', range),
+				fn(monaco, 'doc.update', '${1:doc}:update(${2:data})', 'update(data)', range),
+
 				fn(
 					monaco,
 					'Audio.playMusic',
-					'Audio:playMusic(tags.${1:musicName}, ${2:true})',
+					'Audio:playMusic(Tags.${1:musicName}, ${2:true})',
 					'playMusic(path, loop?)',
 					range
 				),
-				fn(monaco, 'Audio.playSound', 'Audio:playSound("${1:path}")', 'playSound(path)', range),
+				fn(
+					monaco,
+					'Audio.playSound',
+					'Audio:playSound(Tags.${1:soundName})',
+					'playSound(path)',
+					range
+				),
 				fn(monaco, 'Audio.stopMusic', 'Audio:stopMusic()', 'stopMusic()', range),
-				fn(monaco, 'Audio.pauseMusic', 'Audio:pauseMusic()', 'pauseMusic()', range),
+				fn(
+					monaco,
+					'Audio.pauseMusic',
+					'Audio:pauseMusic(${1:true})',
+					'pauseMusic(paused)',
+					range
+				),
 				fn(
 					monaco,
 					'Audio.setMasterVolume',
@@ -668,26 +700,33 @@ export function registerLuaCompletions(monaco: typeof Monaco) {
 
 				fn(monaco, 'Data.get', 'Data:get("${1:category}")', 'get(category) → value', range),
 				fn(monaco, 'Data.has', 'Data:has("${1:category}")', 'has(category) → bool', range),
+				fn(
+					monaco,
+					'Data.load',
+					'Data:load("${1:category}", Tags.${2:dataFile})',
+					'load(category, filepath) → bool',
+					range
+				),
 
 				fn(monaco, 'Dialog.load', 'Dialog.load("${1:path}")', 'load(path) → DialogFile', range),
 				fn(
 					monaco,
 					'Dialog.open',
-					'Dialog.open("${1:id}", tags.${2:uiFile}, ${3:chain}, ${4:vars})',
+					'Dialog.open("${1:id}", Tags.${2:uiFile}, ${3:chain}, ${4:vars})',
 					'open(id, rmlPath, chain, vars)',
 					range
 				),
 				fn(
 					monaco,
 					'Dialog.openFromFile',
-					'Dialog.openFromFile("${1:id}", tags.${2:uiFile}, ${3:file}, "${4:chainId}", ${5:vars})',
+					'Dialog.openFromFile("${1:id}", Tags.${2:uiFile}, ${3:file}, "${4:chainId}", ${5:vars})',
 					'openFromFile(id, rmlPath, file, chainId, vars)',
 					range
 				),
 				fn(
 					monaco,
 					'Dialog.interact',
-					'Dialog.interact("${1:id}", tags.${2:uiFile}, ${3:file}, "${4:startChain}", ${5:vars})',
+					'Dialog.interact("${1:id}", Tags.${2:uiFile}, ${3:file}, "${4:startChain}", ${5:vars})',
 					'interact(id, rmlPath, file, startChain, vars) → bool',
 					range
 				),
@@ -731,9 +770,9 @@ export function registerLuaCompletions(monaco: typeof Monaco) {
 				),
 				fn(
 					monaco,
-					'Dialog.jump',
-					'Dialog.jump("${1:id}", "${2:chainId}")',
-					'jump(id, chainId) → bool',
+					'Dialog.jumpToChain',
+					'Dialog.jumpToChain("${1:id}", "${2:chainId}")',
+					'jumpToChain(id, chainId) → bool',
 					range
 				),
 				fn(
@@ -746,7 +785,7 @@ export function registerLuaCompletions(monaco: typeof Monaco) {
 
 				fn(monaco, 'Lang.load', 'Lang.load("${1:langCode}")', 'load(langCode)', range),
 				fn(monaco, 'Lang.get', 'Lang.get("${1:key}")', 'get(key) → string', range),
-				fn(monaco, 'Lang.current', 'Lang.current()', 'current() → string', range),
+				fn(monaco, 'Lang.getCurrent', 'Lang.getCurrent()', 'getCurrent() → string', range),
 
 				fn(
 					monaco,
@@ -812,12 +851,18 @@ export function registerLuaCompletions(monaco: typeof Monaco) {
 					] as const
 				).map((c) => constant(monaco, `ComponentsType.${c}`, 'ComponentsType enum', range)),
 
-				fn(monaco, 'entity.getPos', '${1:entity}:getPos()', 'getPos() → PositionComponent', range),
 				fn(
 					monaco,
-					'entity.getMove',
-					'${1:entity}:getMove()',
-					'getMove() → MovementComponent',
+					'entity.getPosition',
+					'${1:entity}:getPosition()',
+					'getPosition() → PositionComponent',
+					range
+				),
+				fn(
+					monaco,
+					'entity.getMovement',
+					'${1:entity}:getMovement()',
+					'getMovement() → MovementComponent',
 					range
 				),
 				fn(
@@ -829,16 +874,16 @@ export function registerLuaCompletions(monaco: typeof Monaco) {
 				),
 				fn(
 					monaco,
-					'entity.getAnim',
-					'${1:entity}:getAnim()',
-					'getAnim() → AnimationComponent',
+					'entity.getAnimation',
+					'${1:entity}:getAnimation()',
+					'getAnimation() → AnimationComponent',
 					range
 				),
 				fn(
 					monaco,
-					'entity.getInteract',
-					'${1:entity}:getInteract()',
-					'getInteract() → InteractionComponent',
+					'entity.getInteraction',
+					'${1:entity}:getInteraction()',
+					'getInteraction() → InteractionComponent',
 					range
 				),
 				fn(
@@ -858,6 +903,7 @@ export function registerLuaCompletions(monaco: typeof Monaco) {
 				fn(monaco, 'entity.interact', '${1:entity}:interact()', 'interact()', range),
 				fn(monaco, 'entity.disable', '${1:entity}:disable()', 'disable()', range),
 				fn(monaco, 'entity.getId', '${1:entity}:getId()', 'getId() → string', range),
+				fn(monaco, 'entity.getTag', '${1:entity}:getTag()', 'getTag() → EntityTag', range),
 				fn(
 					monaco,
 					'entity.hasComponent',
@@ -869,22 +915,28 @@ export function registerLuaCompletions(monaco: typeof Monaco) {
 					monaco,
 					'entity.addPosition',
 					'${1:entity}:addPosition(${2:x}, ${3:y})',
-					'addPosition(x, y)',
+					'addPosition(x, y) → PositionComponent',
 					range
 				),
 				fn(
 					monaco,
 					'entity.addRender',
-					'${1:entity}:addRender(tags.${2:spriteSheet}, ${3:x}, ${4:y}, ${5:w}, ${6:h}, ${7:width}, ${8:height})',
-					'addRender(spriteSheetPath, x, y, w, h, width, height)',
+					'${1:entity}:addRender(Tags.${2:spriteSheet}, ${3:x}, ${4:y}, ${5:w}, ${6:h}, ${7:width}, ${8:height})',
+					'addRender(spriteSheetPath, x, y, w, h, width, height) → RenderComponent',
 					range
 				),
-				fn(monaco, 'entity.addMovement', '${1:entity}:addMovement()', 'addMovement()', range),
+				fn(
+					monaco,
+					'entity.addMovement',
+					'${1:entity}:addMovement()',
+					'addMovement() → MovementComponent',
+					range
+				),
 				fn(
 					monaco,
 					'entity.addInteraction',
 					'${1:entity}:addInteraction()',
-					'addInteraction()',
+					'addInteraction() → InteractionComponent',
 					range
 				),
 				fn(
@@ -905,43 +957,112 @@ export function registerLuaCompletions(monaco: typeof Monaco) {
 					monaco,
 					'entity.addPersistence',
 					'${1:entity}:addPersistence("${2:saveFlag}")',
-					'addPersistence(saveFlag)',
+					'addPersistence(saveFlag) → PersistentComponent',
 					range
 				),
 
-				fn(monaco, 'pos.get', '${1:pos}:get()', 'get() → Position', range),
+				fn(
+					monaco,
+					'pos.getPosition',
+					'${1:pos}:getPosition()',
+					'getPosition() → Position',
+					range
+				),
+				fn(
+					monaco,
+					'pos.setPosition',
+					'${1:pos}:setPosition(${2:x}, ${3:y})',
+					'setPosition(x, y) | setPosition(pos)',
+					range
+				),
 				fn(monaco, 'pos.direction', '${1:pos}.direction', 'direction: Direction', range),
 				fn(
 					monaco,
-					'pos.setIsActive',
-					'${1:pos}:setIsActive(${2:true})',
-					'setIsActive(bool)',
+					'pos.setActive',
+					'${1:pos}:setActive(${2:true})',
+					'setActive(bool)',
 					range
 				),
-				fn(monaco, 'pos.getIsActive', '${1:pos}:getIsActive()', 'getIsActive() → bool', range),
-
-				fn(monaco, 'move.move', '${1:move}:move(Direction.${2:RIGHT})', 'move(direction)', range),
-				fn(
-					monaco,
-					'move.setIsActive',
-					'${1:move}:setIsActive(${2:true})',
-					'setIsActive(bool)',
-					range
-				),
-				fn(monaco, 'move.getIsActive', '${1:move}:getIsActive()', 'getIsActive() → bool', range),
+				fn(monaco, 'pos.isActive', '${1:pos}:isActive()', 'isActive() → bool', range),
 
 				fn(
 					monaco,
-					'render.setIsActive',
-					'${1:render}:setIsActive(${2:true})',
-					'setIsActive(bool)',
+					'move.move',
+					'${1:move}:move(Position.new(${2:x}, ${3:y}))',
+					'move(pos) → bool',
 					range
 				),
 				fn(
 					monaco,
-					'render.getIsActive',
-					'${1:render}:getIsActive()',
-					'getIsActive() → bool',
+					'move.setActive',
+					'${1:move}:setActive(${2:true})',
+					'setActive(bool)',
+					range
+				),
+				fn(monaco, 'move.isActive', '${1:move}:isActive()', 'isActive() → bool', range),
+
+				fn(
+					monaco,
+					'render.setActive',
+					'${1:render}:setActive(${2:true})',
+					'setActive(bool)',
+					range
+				),
+				fn(
+					monaco,
+					'render.isActive',
+					'${1:render}:isActive()',
+					'isActive() → bool',
+					range
+				),
+
+				fn(
+					monaco,
+					'collider.getWidth',
+					'${1:collider}:getWidth()',
+					'getWidth() → int',
+					range
+				),
+				fn(
+					monaco,
+					'collider.getHeight',
+					'${1:collider}:getHeight()',
+					'getHeight() → int',
+					range
+				),
+				fn(
+					monaco,
+					'collider.getOffsetX',
+					'${1:collider}:getOffsetX()',
+					'getOffsetX() → int',
+					range
+				),
+				fn(
+					monaco,
+					'collider.getOffsetY',
+					'${1:collider}:getOffsetY()',
+					'getOffsetY() → int',
+					range
+				),
+				fn(
+					monaco,
+					'collider.isTrigger',
+					'${1:collider}:isTrigger()',
+					'isTrigger() → bool',
+					range
+				),
+				fn(
+					monaco,
+					'collider.setActive',
+					'${1:collider}:setActive(${2:true})',
+					'setActive(bool)',
+					range
+				),
+				fn(
+					monaco,
+					'collider.isActive',
+					'${1:collider}:isActive()',
+					'isActive() → bool',
 					range
 				),
 
@@ -956,30 +1077,48 @@ export function registerLuaCompletions(monaco: typeof Monaco) {
 				fn(monaco, 'anim.resume', '${1:anim}:resume()', 'resume()', range),
 				fn(monaco, 'anim.stop', '${1:anim}:stop()', 'stop()', range),
 				fn(monaco, 'anim.isPlaying', '${1:anim}:isPlaying()', 'isPlaying() → bool', range),
-				fn(monaco, 'anim.currentAnim', '${1:anim}:currentAnim()', 'currentAnim() → string', range),
-				fn(monaco, 'anim.setSet', '${1:anim}:setSet("${2:setName}")', 'setSet(setName)', range),
-				fn(monaco, 'anim.getSet', '${1:anim}:getSet()', 'getSet() → string', range),
 				fn(
 					monaco,
-					'anim.setIsActive',
-					'${1:anim}:setIsActive(${2:true})',
-					'setIsActive(bool)',
+					'anim.getCurrentAnimation',
+					'${1:anim}:getCurrentAnimation()',
+					'getCurrentAnimation() → string',
 					range
 				),
-				fn(monaco, 'anim.getIsActive', '${1:anim}:getIsActive()', 'getIsActive() → bool', range),
+				fn(
+					monaco,
+					'anim.setActiveSet',
+					'${1:anim}:setActiveSet("${2:setName}")',
+					'setActiveSet(setName)',
+					range
+				),
+				fn(
+					monaco,
+					'anim.getActiveSet',
+					'${1:anim}:getActiveSet()',
+					'getActiveSet() → string',
+					range
+				),
+				fn(
+					monaco,
+					'anim.setActive',
+					'${1:anim}:setActive(${2:true})',
+					'setActive(bool)',
+					range
+				),
+				fn(monaco, 'anim.isActive', '${1:anim}:isActive()', 'isActive() → bool', range),
 
 				fn(
 					monaco,
-					'interact.setIsActive',
-					'${1:interact}:setIsActive(${2:true})',
-					'setIsActive(bool)',
+					'interact.setActive',
+					'${1:interact}:setActive(${2:true})',
+					'setActive(bool)',
 					range
 				),
 				fn(
 					monaco,
-					'interact.getIsActive',
-					'${1:interact}:getIsActive()',
-					'getIsActive() → bool',
+					'interact.isActive',
+					'${1:interact}:isActive()',
+					'isActive() → bool',
 					range
 				),
 
@@ -992,21 +1131,21 @@ export function registerLuaCompletions(monaco: typeof Monaco) {
 				),
 				fn(
 					monaco,
-					'persistence.setIsActive',
-					'${1:persistence}:setIsActive(${2:true})',
-					'setIsActive(bool)',
+					'persistence.setActive',
+					'${1:persistence}:setActive(${2:true})',
+					'setActive(bool)',
 					range
 				),
 				fn(
 					monaco,
-					'persistence.getIsActive',
-					'${1:persistence}:getIsActive()',
-					'getIsActive() → bool',
+					'persistence.isActive',
+					'${1:persistence}:isActive()',
+					'isActive() → bool',
 					range
 				),
 
 				...Object.entries(_luaTags).map(([name, path]) =>
-					constant(monaco, `tags.${name}`, path, range)
+					constant(monaco, `Tags.${name}`, path, range)
 				),
 			];
 
