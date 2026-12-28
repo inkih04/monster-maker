@@ -1,0 +1,5 @@
+{
+  "htmlPath": "resources/ui/.transition/transition_HTML.rmli",
+  "cssPath": "resources/ui/.transition/transition_CSS.css",
+  "scriptPath": null
+}

@@ -24,21 +24,32 @@ export class ProjectConfigManager {
 	}
 
 	private getConfigPath(): string {
+		const envConfigPath = process.env.MONSTER_MAKER_CONFIG_PATH;
+		if (envConfigPath && envConfigPath.trim().length > 0) {
+			return envConfigPath;
+		}
 		if (!app.isPackaged) {
 			return path.join(process.cwd(), 'src', 'assets', 'projects.json');
 		}
 		return path.join(app.getPath('userData'), 'projects.json');
 	}
 
+	public getDefaultResourcesPath(): string {
+		if (process.env.NODE_ENV === 'development' || !app.isPackaged) {
+			return path.join(process.cwd(), 'default');
+		}
+		return path.join(process.resourcesPath, 'default');
+	}
+
 	public getEngineSourcePath(): string {
-		if (process.env.NODE_ENV === 'development') {
+		if (process.env.NODE_ENV === 'development' || !app.isPackaged) {
 			return path.join(process.cwd(), 'engine', 'exe');
 		}
 		return path.join(process.resourcesPath, 'engine', 'exe');
 	}
 
 	public getShaderSourcePath(): string {
-		if (process.env.NODE_ENV === 'development') {
+		if (process.env.NODE_ENV === 'development' || !app.isPackaged) {
 			return path.join(process.cwd(), 'engine', 'shaders');
 		}
 		return path.join(process.resourcesPath, 'engine', 'shaders');
@@ -156,14 +167,24 @@ export class ProjectConfigManager {
 			const requiredPaths = this.fileSystemService.getRequiredProjectPaths();
 			this.fileSystemService.createDirectories(projectPath, requiredPaths);
 
+			const defaultResourcesPath = this.getDefaultResourcesPath();
+			if (this.fileSystemService.exists(defaultResourcesPath)) {
+				this.fileSystemService.copyDirectoryRecursive(
+					defaultResourcesPath,
+					path.join(projectPath, 'resources')
+				);
+			}
+
 			const enginePath = this.getEngineSourcePath();
 			this.fileSystemService.copyDirectoryContent(enginePath, projectPath);
 
 			const shadersPath = this.getShaderSourcePath();
-			this.fileSystemService.copyDirectoryContent(
-				shadersPath,
-				path.join(projectPath, path.join('resources', 'shaders'))
-			);
+			if (this.fileSystemService.exists(shadersPath)) {
+				this.fileSystemService.copyDirectoryContent(
+					shadersPath,
+					path.join(projectPath, path.join('resources', 'shaders'))
+				);
+			}
 
 			this.addProjectData(pd);
 			this.engineConfigManager.ensureEngineConfig(pd);

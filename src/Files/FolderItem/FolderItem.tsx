@@ -40,6 +40,7 @@ export function FolderItem({ folder, level }: Readonly<FolderItemProps>) {
 	return (
 		<>
 			<button
+				data-folder-path={folder.path.replace(/\\/g, '/')}
 				className={`folders--item folders--level-${level} ${isSelected ? 'folders--selected' : ''} ${isContextMenuOpen ? 'folders--context-active' : ''}`}
 				onClick={handleClick}
 				onContextMenu={handleContextMenu}

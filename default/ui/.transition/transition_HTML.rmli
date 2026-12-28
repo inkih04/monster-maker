@@ -1,0 +1,9 @@
+<rml>
+<head>
+    <title>transition</title>
+    <link type="text/rcss" href="transition_CSS.css"/>
+</head>
+<body>
+    <div id="fade-box"></div>
+</body>
+</rml>
