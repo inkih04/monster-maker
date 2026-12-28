@@ -1,0 +1,116 @@
+.screen-container {
+    width: 100%;
+    height: 100%;
+    font-size: 16dp;
+    font-family: Roboto;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    background-color: transparent;
+}
+
+.dialogue-container {
+    width: 90%;
+    min-height: 9em;
+    margin-bottom: 2em;
+    background-color: #fcfcfc;
+    border-width: 4px;
+    border-color: #4a4a4a;
+    border-radius: 15px;
+    padding: 2em 1.5em 1.5em 1.5em;
+    position: relative;
+    box-sizing: border-box; 
+}
+
+.speaker-tag {
+    position: absolute;
+    top: -1.2em;
+    left: 2em;
+    background-color: #4a4a4a;
+    padding: 0.3em 1.2em;
+    border-radius: 8px;
+}
+
+.speaker-tag p {
+    color: #ffffff;
+    font-size: 1.1em;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 1dp;
+}
+
+.content-row {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    width: 100%;
+    height: 100%;
+}
+
+.message-body {
+    width: 65%;
+    padding-right: 1.5em;
+    box-sizing: border-box;
+}
+
+.message-text {
+    color: #333333;
+    font-size: 1.4em;
+    line-height: 1.4;
+}
+
+#choices-panel {
+    width: 30%;
+    background-color: #eeeeee;
+    border-width: 2px;
+    border-color: #cccccc;
+    border-radius: 10px;
+    padding: 10dp;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    box-sizing: border-box;
+}
+
+.choice-item {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 7dp 10dp;
+    margin: 4dp 0;
+    border-radius: 8px;
+    color: #555555;
+    background-color: transparent;
+}
+
+.choice-item.selected {
+    background-color: #4a4a4a;
+    color: #ffffff;
+}
+
+.choice-bullet {
+    margin-right: 10dp;
+    font-size: 13dp;
+    color: transparent;
+}
+
+.choice-item.selected .choice-bullet {
+    color: #ffffff;
+}
+
+.choice-label {
+    font-size: 17dp;
+}
+
+.action-footer {
+    position: absolute;
+    bottom: 1em;
+    right: 1.5em;
+}
+
+.blink-cursor {
+    color: #4a4a4a;
+    font-size: 1.5em;
+    font-weight: bold;
+}

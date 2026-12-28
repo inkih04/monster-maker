@@ -1,0 +1,56 @@
+.screen-container {
+    width: 100%;
+    height: 100%;
+    font-size: 16dp;
+    font-family: Roboto;
+    display: block;
+    background-color: transparent;
+}
+
+.menu-box {
+    position: absolute;
+    top: 2em;
+    right: 2em;
+    width: 25%;
+    min-width: 200dp;
+    background-color: #ffffff;
+    border-width: 4px;
+    border-color: #333333;
+    border-radius: 8px;
+    padding: 1.5em;
+    min-height: 80%;
+    box-sizing: border-box;
+}
+
+.menu-item {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 10dp 5dp;
+    margin: 2dp 0;
+    color: #333333;
+    background-color: transparent;
+}
+
+/* El efecto visual ahora se activa con la clase 'selected' (gestionada por Lua) */
+.menu-item.selected {
+    background-color: #eeeeee;
+}
+
+.menu-cursor {
+    margin-right: 15dp;
+    font-size: 18dp;
+    font-weight: bold;
+    color: transparent; /* Oculto si no está seleccionado */
+}
+
+/* El símbolo y el color de fondo se activan a la vez */
+.menu-item.selected .menu-cursor {
+    color: #333333;
+}
+
+.menu-text {
+    font-size: 18dp;
+    font-weight: bold;
+    text-transform: uppercase;
+}
