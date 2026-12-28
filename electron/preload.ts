@@ -142,6 +142,32 @@ contextBridge.exposeInMainWorld('api', {
 
 	stopEngine: () => ipcRenderer.invoke('config:stopEngine'),
 
+	compileEngine: (pd: ProjectData | null) => ipcRenderer.invoke('config:compileEngine', pd),
+
+	onCompileEngineRequest: (callback: () => void) => {
+		ipcRenderer.on('compile-engine-request', callback);
+		return () => ipcRenderer.removeAllListeners('compile-engine-request');
+	},
+
+	onEngineBuildFinished: (
+		callback: (result: {
+			success: boolean;
+			error?: string;
+			backups?: { engineExe?: string; project?: string };
+		}) => void
+	) => {
+		const subscription = (
+			_event: Electron.IpcRendererEvent,
+			result: {
+				success: boolean;
+				error?: string;
+				backups?: { engineExe?: string; project?: string };
+			}
+		) => callback(result);
+		ipcRenderer.on('engine-build-finished', subscription);
+		return () => ipcRenderer.removeListener('engine-build-finished', subscription);
+	},
+
 	onEngineExit: (callback: () => void) => {
 		const subscription = (_event: Electron.IpcRendererEvent) => callback();
 		ipcRenderer.on('engine-exited', subscription);

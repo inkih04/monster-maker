@@ -48,6 +48,7 @@ dist/
 dist-electron/
 out/
 release/
+release-sdk/
 temp/
 *.asar
 *.asar.unpacked/

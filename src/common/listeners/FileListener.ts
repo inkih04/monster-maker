@@ -8,6 +8,7 @@ import { useTileSetStore } from '../../Tileset/TileSetGState';
 import { useEngineStore } from '../../ToolBar/EngineGState';
 import { useCodeEditorStore } from '../../CodeEditor/CodeEditorGState';
 import { scriptContent } from '../../Files/defaultContentFiles/scripts/scriptDefaultContent';
+import { useTranslation } from 'react-i18next';
 import { useNotify } from '../components/toast/ToastContext';
 
 export function FileListener() {
@@ -20,6 +21,7 @@ export function FileListener() {
 	const exportToEngineFormat = useMapStore((state) => state.exportToEngineFormat);
 	const setIsDirty = useMapStore((state) => state.setIsDirty);
 	const { notify } = useNotify();
+	const { t } = useTranslation();
 	const resetMap = useMapStore((state) => state.reset);
 	const resetProject = useProjectStore((state) => state.reset);
 	const resetFolder = useFolderStore((state) => state.reset);
@@ -66,6 +68,66 @@ export function FileListener() {
 			unsubDecompress();
 		};
 	}, [currentProject, notify]);
+
+	useEffect(() => {
+		let startTimer: ReturnType<typeof setTimeout> | null = null;
+
+		const unsubCompile = window.api.onCompileEngineRequest(() => {
+			const { isCompiling, isRunning, startCompiling } = useEngineStore.getState();
+
+			if (isCompiling) {
+				notify(
+					t('engine.notifications.warning_title'),
+					t('engine.notifications.compile_already_running'),
+					'error',
+					3000
+				);
+				return;
+			}
+
+			if (isRunning) {
+				notify(
+					t('engine.notifications.error_title'),
+					t('engine.notifications.compile_stop_engine_first'),
+					'error',
+					3000
+				);
+				return;
+			}
+
+			startCompiling();
+			notify(t('engine.notifications.title'), t('engine.notifications.compile_start'), 'success');
+
+			startTimer = setTimeout(() => {
+				void window.api.compileEngine(currentProject);
+			}, 0);
+		});
+
+		const unsubBuildFinished = window.api.onEngineBuildFinished((result) => {
+			useEngineStore.getState().finishCompiling(result.success);
+			if (result.success) {
+				notify(
+					t('engine.notifications.title'),
+					t('engine.notifications.compile_success'),
+					'success',
+					4000
+				);
+			} else {
+				notify(
+					t('engine.notifications.error_title'),
+					result.error ?? t('engine.notifications.compile_fail'),
+					'error',
+					5000
+				);
+			}
+		});
+
+		return () => {
+			if (startTimer) clearTimeout(startTimer);
+			unsubCompile();
+			unsubBuildFinished();
+		};
+	}, [currentProject, notify, t]);
 
 	useEffect(() => {
 		const cleanupCreate = window.api.onCreateNewFile((fileType) => {

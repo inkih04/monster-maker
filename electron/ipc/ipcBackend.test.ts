@@ -101,7 +101,7 @@ function invoke<T = unknown>(channel: string, ...args: unknown[]): Promise<T> {
 	return Promise.resolve(handler({}, ...args) as T);
 }
 
-describe('Electron Backend IPC Contract Tests (all 38 channels)', () => {
+describe('Electron Backend IPC Contract Tests (all 39 channels)', () => {
 	let tempRoot: string;
 	let projectsRoot: string;
 	let mockSend: ReturnType<typeof vi.fn>;
@@ -164,7 +164,7 @@ describe('Electron Backend IPC Contract Tests (all 38 channels)', () => {
 		vi.restoreAllMocks();
 	});
 
-	it('registers all 38 expected IPC channels', () => {
+	it('registers all 39 expected IPC channels', () => {
 		const expectedChannels = [
 			'config:getAll',
 			'config:add',
@@ -190,6 +190,7 @@ describe('Electron Backend IPC Contract Tests (all 38 channels)', () => {
 			'config:createFolder',
 			'config:runEngine',
 			'config:stopEngine',
+			'config:compileEngine',
 			'config:getEngineConfig',
 			'config:updateShaders',
 			'config:updateTags',
@@ -206,7 +207,7 @@ describe('Electron Backend IPC Contract Tests (all 38 channels)', () => {
 			'save-image',
 		];
 
-		expect(mocks.handlers.size).toBe(38);
+		expect(mocks.handlers.size).toBe(39);
 		for (const channel of expectedChannels) {
 			expect(mocks.handlers.has(channel)).toBe(true);
 		}

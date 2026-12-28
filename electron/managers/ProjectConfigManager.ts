@@ -1,3 +1,4 @@
+import * as fs from 'fs';
 import * as path from 'path';
 import { log } from 'console';
 import { app } from 'electron';
@@ -44,6 +45,18 @@ export class ProjectConfigManager {
 	public getEngineSourcePath(): string {
 		if (process.env.NODE_ENV === 'development' || !app.isPackaged) {
 			return path.join(process.cwd(), 'engine', 'exe');
+		}
+		const userExeDir = path.join(app.getPath('userData'), 'engine', 'exe');
+		if (fs.existsSync(userExeDir)) {
+			try {
+				const entries = fs.readdirSync(userExeDir);
+				const hasActiveBinary = entries.some((entry) => !/_\d{4}-\d{2}-\d{2}/.test(entry));
+				if (hasActiveBinary) {
+					return userExeDir;
+				}
+			} catch {
+				// Fall back to bundled engine executables if userData dir cannot be read
+			}
 		}
 		return path.join(process.resourcesPath, 'engine', 'exe');
 	}
@@ -176,7 +189,11 @@ export class ProjectConfigManager {
 			}
 
 			const enginePath = this.getEngineSourcePath();
-			this.fileSystemService.copyDirectoryContent(enginePath, projectPath);
+			this.fileSystemService.copyDirectoryContent(
+				enginePath,
+				projectPath,
+				/_\d{4}-\d{2}-\d{2}/
+			);
 
 			const shadersPath = this.getShaderSourcePath();
 			if (this.fileSystemService.exists(shadersPath)) {

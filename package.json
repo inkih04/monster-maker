@@ -6,6 +6,7 @@
 	"scripts": {
 		"dev": "vite",
 		"build": "tsc && vite build && electron-builder",
+		"build:sdk": "tsc && vite build && electron-builder --config electron-builder.sdk.json",
 		"lint": "eslint . --ext .ts,.tsx,.js",
 		"lint:fix": "eslint . --ext .ts,.tsx,.js --fix",
 		"preview": "vite preview",
@@ -84,6 +85,14 @@
 			{
 				"from": "engine/exe",
 				"to": "engine/exe",
+				"filter": [
+					"**/*",
+					"!**/*_[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]*"
+				]
+			},
+			{
+				"from": "engine/shaders",
+				"to": "engine/shaders",
 				"filter": [
 					"**/*"
 				]

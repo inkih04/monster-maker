@@ -1,11 +1,14 @@
 import { create } from 'zustand';
 
-type RunMode = 'play' | 'debug' | null;
+type RunMode = 'play' | 'debug' | 'build' | null;
+type BuildStatus = 'idle' | 'building' | 'success' | 'error';
 type EditorMode = 'map' | 'code' | null;
 type CodeEditorMode = 'single' | 'duo' | 'dialog' | 'json' | null;
 
 interface EngineStore {
 	isRunning: boolean;
+	isCompiling: boolean;
+	buildStatus: BuildStatus;
 	runMode: RunMode;
 	editorMode: EditorMode;
 	codeEditorMode: CodeEditorMode;
@@ -18,6 +21,9 @@ interface EngineStore {
 	changeEditorMode: (mode: EditorMode) => void;
 	startEngine: (mode: 'play' | 'debug', mapPath?: string) => void;
 	stopEngine: () => void;
+	startCompiling: () => void;
+	finishCompiling: (success: boolean) => void;
+	closeBuildTerminal: () => void;
 	changeTranslate: (value: boolean) => void;
 	setEngineRunning: (running: boolean) => void;
 	resetEngineState: () => void;
@@ -26,6 +32,8 @@ interface EngineStore {
 
 export const useEngineStore = create<EngineStore>((set) => ({
 	isRunning: false,
+	isCompiling: false,
+	buildStatus: 'idle',
 	runMode: null,
 	editorMode: 'map',
 	codeEditorMode: null,
@@ -56,6 +64,18 @@ export const useEngineStore = create<EngineStore>((set) => ({
 		console.log('Stopping engine...');
 	},
 
+	startCompiling: () => {
+		set({ isCompiling: true, buildStatus: 'building', runMode: 'build' });
+	},
+
+	finishCompiling: (success) => {
+		set({ isCompiling: false, buildStatus: success ? 'success' : 'error' });
+	},
+
+	closeBuildTerminal: () => {
+		set({ isCompiling: false, buildStatus: 'idle', runMode: null });
+	},
+
 	setEngineRunning: (running) => {
 		if (!running) {
 			set({ isRunning: false, runMode: null });
@@ -71,6 +91,8 @@ export const useEngineStore = create<EngineStore>((set) => ({
 	reset: () => {
 		set({
 			isRunning: false,
+			isCompiling: false,
+			buildStatus: 'idle',
 			runMode: null,
 			editorMode: 'map',
 			translate: false,
