@@ -3,6 +3,7 @@ import { FileSystemService } from '../managers/FileSystemService';
 import { FileSystemWatcher } from '../managers/FileSystemWatcher';
 import { EngineConfigManager } from '../managers/EngineConfigManager';
 import { EngineProcessManager } from '../managers/EngineProcessManager';
+import { EngineBuildManager } from '../managers/EngineBuildManager';
 import { ProjectConfigManager } from '../managers/ProjectConfigManager';
 import { ProjectWatcherManager } from '../managers/ProjectWatcherManager';
 import { ProjectFileManager } from '../managers/ProjectFileManager';
@@ -19,6 +20,7 @@ export interface BackendManagers {
 	fileSystemWatcher: FileSystemWatcher;
 	engineConfigManager: EngineConfigManager;
 	engineProcessManager: EngineProcessManager;
+	engineBuildManager: EngineBuildManager;
 	projectConfigManager: ProjectConfigManager;
 	watcherManager: ProjectWatcherManager;
 	fileManager: ProjectFileManager;
@@ -31,6 +33,7 @@ export function createBackendManagers(): BackendManagers {
 	const fileSystemWatcher = new FileSystemWatcher();
 	const engineConfigManager = new EngineConfigManager(fileSystemService);
 	const engineProcessManager = new EngineProcessManager(fileSystemService);
+	const engineBuildManager = new EngineBuildManager(fileSystemService, engineProcessManager);
 	const projectConfigManager = new ProjectConfigManager(fileSystemService, engineConfigManager);
 	const watcherManager = new ProjectWatcherManager(fileSystemService, fileSystemWatcher);
 	const fileManager = new ProjectFileManager(fileSystemService, watcherManager);
@@ -42,6 +45,7 @@ export function createBackendManagers(): BackendManagers {
 		fileSystemWatcher,
 		engineConfigManager,
 		engineProcessManager,
+		engineBuildManager,
 		projectConfigManager,
 		watcherManager,
 		fileManager,
@@ -55,11 +59,16 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): BackendManagers {
 
 	managers.watcherManager.setMainWindow(mainWindow);
 	managers.engineProcessManager.setMainWindow(mainWindow);
+	managers.engineBuildManager.setMainWindow(mainWindow);
 
 	setupProjectConfigHandlers(managers.projectConfigManager);
 	setupFileHandlers(managers.fileManager, managers.watcherManager);
 	setupDialogHandlers();
-	setupEngineHandlers(managers.engineConfigManager, managers.engineProcessManager);
+	setupEngineHandlers(
+		managers.engineConfigManager,
+		managers.engineProcessManager,
+		managers.engineBuildManager
+	);
 	setupMapHandlers(managers.mapManager, managers.atlasService);
 
 	return managers;

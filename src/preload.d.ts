@@ -111,6 +111,19 @@ declare global {
 				mapPath?: string
 			) => Promise<{ success: boolean; error?: string }>;
 			stopEngine: () => Promise<{ success: boolean; error?: string }>;
+			compileEngine: (pd: ProjectData | null) => Promise<{
+				success: boolean;
+				error?: string;
+				backups?: { engineExe?: string; project?: string };
+			}>;
+			onCompileEngineRequest: (callback: () => void) => () => void;
+			onEngineBuildFinished: (
+				callback: (result: {
+					success: boolean;
+					error?: string;
+					backups?: { engineExe?: string; project?: string };
+				}) => void
+			) => () => void;
 			onEngineExit: (callback: () => void) => () => void;
 			onToggleCollisions: (callback: () => void) => () => void;
 			onResetLayout: (callback: () => void) => () => void;

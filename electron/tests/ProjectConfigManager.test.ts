@@ -109,6 +109,24 @@ describe('ProjectConfigManager', () => {
 		expect(manager.getDefaultResourcesPath()).toBe(path.join(tempRoot, 'resources', 'default'));
 	});
 
+	it('prefers userData/engine/exe in packaged mode only when an active non-backup binary exists', () => {
+		process.env.NODE_ENV = 'production';
+		const bundledExeDir = path.join(tempRoot, 'resources', 'engine', 'exe');
+		const userExeDir = path.join(mocks.userDataDir, 'engine', 'exe');
+		fs.mkdirSync(userExeDir, { recursive: true });
+
+		// Only dated backup file -> fall back to bundled resources
+		fs.writeFileSync(
+			path.join(userExeDir, 'MonsterMakerEngineLinux_2026-12-28_13-00-00'),
+			'old-backup'
+		);
+		expect(manager.getEngineSourcePath()).toBe(bundledExeDir);
+
+		// Active compiled binary present -> prefer userData/engine/exe
+		fs.writeFileSync(path.join(userExeDir, 'MonsterMakerEngineLinux'), 'custom-compiled');
+		expect(manager.getEngineSourcePath()).toBe(userExeDir);
+	});
+
 	it('copies default template recursively including nested and hidden folders on createProjectDirectory', () => {
 		const defaultDir = path.join(tempRoot, 'resources', 'default');
 		fs.mkdirSync(path.join(defaultDir, 'maps', 'data'), { recursive: true });
@@ -132,6 +150,29 @@ describe('ProjectConfigManager', () => {
 				'utf-8'
 			)
 		).toBe('<rml/>');
+	});
+
+	it('skips dated backup executables in engine/exe when creating a new project', () => {
+		const engineExeDir = path.join(tempRoot, 'resources', 'engine', 'exe');
+		fs.mkdirSync(engineExeDir, { recursive: true });
+		fs.writeFileSync(path.join(engineExeDir, 'MonsterMakerEngineLinux'), 'current-bin');
+		fs.writeFileSync(
+			path.join(engineExeDir, 'MonsterMakerEngineLinux_2026-12-28_13-00-00'),
+			'backup-bin'
+		);
+
+		process.env.NODE_ENV = 'production';
+		const pd: ProjectData = { name: 'CleanExeGame', path: projectsRoot };
+		expect(manager.createProjectDirectory(pd)).toBe(true);
+
+		expect(fs.existsSync(path.join(projectsRoot, 'CleanExeGame', 'MonsterMakerEngineLinux'))).toBe(
+			true
+		);
+		expect(
+			fs.existsSync(
+				path.join(projectsRoot, 'CleanExeGame', 'MonsterMakerEngineLinux_2026-12-28_13-00-00')
+			)
+		).toBe(false);
 	});
 
 	it('honors MONSTER_MAKER_CONFIG_PATH env var to isolate projects.json', () => {

@@ -3,11 +3,23 @@ import type { ProjectData } from '../../global/types/projectData';
 import type { GameConfig } from '../../global/types/engineConfig';
 import { EngineConfigManager } from '../managers/EngineConfigManager';
 import { EngineProcessManager } from '../managers/EngineProcessManager';
+import { EngineBuildManager } from '../managers/EngineBuildManager';
 
 export function setupEngineHandlers(
 	engineConfigManager: EngineConfigManager,
-	engineProcessManager: EngineProcessManager
+	engineProcessManager: EngineProcessManager,
+	engineBuildManager?: EngineBuildManager
 ): void {
+	const buildManager =
+		engineBuildManager ?? new EngineBuildManager(undefined, engineProcessManager);
+
+	ipcMain.handle('config:compileEngine', async (_event, pd: ProjectData | null) => {
+		try {
+			return await buildManager.compileEngine(pd);
+		} catch (error) {
+			return { success: false, error: String(error) };
+		}
+	});
 	ipcMain.handle('config:runEngine', async (_event, pd: ProjectData, mapPath?: string) => {
 		try {
 			return engineProcessManager.runEngine(pd, mapPath);

@@ -312,7 +312,7 @@ export class FileSystemService {
 		}
 	}
 
-	public copyDirectoryContent(srcDir: string, destDir: string): boolean {
+	public copyDirectoryContent(srcDir: string, destDir: string, excludePattern?: RegExp): boolean {
 		try {
 			if (!this.exists(srcDir)) {
 				console.error(`Source directory does not exist: ${srcDir}`);
@@ -326,6 +326,9 @@ export class FileSystemService {
 			const items = fs.readdirSync(srcDir);
 
 			for (const item of items) {
+				if (excludePattern && excludePattern.test(item)) {
+					continue;
+				}
 				const srcPath = path.join(srcDir, item);
 				const destPath = path.join(destDir, item);
 				const stats = fs.statSync(srcPath);
