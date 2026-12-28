@@ -11,6 +11,12 @@
       "name": "Demo",
       "defaultTilesize": 32,
       "color": "#98D8C8"
+    },
+    {
+      "path": "/home/inkih/Desktop/test",
+      "name": "Base",
+      "defaultTilesize": 32,
+      "color": "#F8B195"
     }
   ],
   "language": "en"

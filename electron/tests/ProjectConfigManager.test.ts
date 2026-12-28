@@ -106,5 +106,50 @@ describe('ProjectConfigManager', () => {
 		expect(manager.getShaderSourcePath()).toBe(
 			path.join(tempRoot, 'resources', 'engine', 'shaders')
 		);
+		expect(manager.getDefaultResourcesPath()).toBe(path.join(tempRoot, 'resources', 'default'));
+	});
+
+	it('copies default template recursively including nested and hidden folders on createProjectDirectory', () => {
+		const defaultDir = path.join(tempRoot, 'resources', 'default');
+		fs.mkdirSync(path.join(defaultDir, 'maps', 'data'), { recursive: true });
+		fs.mkdirSync(path.join(defaultDir, 'ui', '.menu'), { recursive: true });
+		fs.writeFileSync(path.join(defaultDir, 'maps', 'data', 'map.map'), 'map-bytes');
+		fs.writeFileSync(path.join(defaultDir, 'ui', '.menu', 'menu_HTML.rmli'), '<rml/>');
+
+		process.env.NODE_ENV = 'production';
+		const pd: ProjectData = { name: 'TemplateGame', path: projectsRoot };
+		expect(manager.createProjectDirectory(pd)).toBe(true);
+
+		expect(
+			fs.readFileSync(
+				path.join(projectsRoot, 'TemplateGame', 'resources', 'maps', 'data', 'map.map'),
+				'utf-8'
+			)
+		).toBe('map-bytes');
+		expect(
+			fs.readFileSync(
+				path.join(projectsRoot, 'TemplateGame', 'resources', 'ui', '.menu', 'menu_HTML.rmli'),
+				'utf-8'
+			)
+		).toBe('<rml/>');
+	});
+
+	it('honors MONSTER_MAKER_CONFIG_PATH env var to isolate projects.json', () => {
+		const customConfig = path.join(tempRoot, 'isolated', 'projects.json');
+		fs.mkdirSync(path.dirname(customConfig), { recursive: true });
+		const prev = process.env.MONSTER_MAKER_CONFIG_PATH;
+		process.env.MONSTER_MAKER_CONFIG_PATH = customConfig;
+
+		try {
+			const isolatedManager = new ProjectConfigManager(fsService, engineConfigManager);
+			expect(isolatedManager.loadConfig()).toEqual({ projects: [] });
+			expect(fs.existsSync(customConfig)).toBe(true);
+		} finally {
+			if (prev === undefined) {
+				delete process.env.MONSTER_MAKER_CONFIG_PATH;
+			} else {
+				process.env.MONSTER_MAKER_CONFIG_PATH = prev;
+			}
+		}
 	});
 });
