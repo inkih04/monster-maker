@@ -189,8 +189,10 @@ MonsterMaker sigue una arquitectura de dos capas claramente diferenciadas:
 
 | Herramienta | Propósito |
 |------------|-----------|
-| **Fumadocs** | Documentación del editor y motor |
-| **Stagehand** | Testing E2E del editor |
+| **VitePress** | Documentación técnica, arquitectura UML (Mermaid) y referencia de la API Lua |
+| **Vitest** | Tests unitarios del editor (React + backend Electron) |
+| **Playwright** | Testing E2E automatizado del editor |
+| **GoogleTest** | Tests unitarios del motor en C++ |
 
 ---
 
@@ -508,10 +510,10 @@ Gestión centralizada de recursos (texturas, sonidos, fuentes) con caché autom�
 
 ```lua
 -- Script de evento: puerta que cambia de mapa
-function onInteract(entity)
-    if entity.hasComponent("Player") then
-        changeMap("town_interior", 5, 10)
-        playSound("assets/sounds/door.wav")
+function onInteract(self, other)
+    if other:getTag() == EntityTag.PLAYER then
+        Audio:playSound(Tags.doorSound)
+        loadMap(Tags.townInterior)
     end
 end
 ```
@@ -527,49 +529,52 @@ end
 
 ## Documentación
 
-La documentación completa del proyecto está desarrollada con **Fumadocs** y se divide en:
+La documentación técnica completa (en inglés, pensada para portfolio y referencia rápida) está construida con **VitePress** y diagramas **Mermaid**, y se publica automáticamente en GitHub Pages:
 
-- **Guía del Usuario**: Cómo usar el editor para crear juegos
-- **Referencia de la API**: Documentación de las clases y funciones del motor
-- **Scripting con Lua**: Guía completa de scripting y ejemplos
-- **Arquitectura del Sistema**: Descripción detallada de la arquitectura
+- 🌐 **Web publicada**: [https://inkih04.github.io/monster-maker/](https://inkih04.github.io/monster-maker/)
+- **Guide**: Instalación, modos Standard vs SDK, recorrido del editor, ciclo de vida Lua y Data Binding con RmlUi
+- **Architecture**: Arquitectura híbrida Editor ↔ Motor, diagramas UML en Mermaid, patrones de diseño y optimizaciones OpenGL / Spatial Hash
+- **Lua API Reference**: Documentación completa y sincronizada con `ScriptBindings.cpp`
 
-Para acceder a la documentación:
+Para ejecutarla o compilarla en local:
 
 ```bash
-cd docs
-npm install
-npm run dev
+npm --prefix docs install
+npm run docs:dev
+npm run docs:build
 ```
-
-La documentación estará disponible en `http://localhost:3000`
 
 ---
 
 ## Testing
 
-### Tests del Editor (E2E con Stagehand)
+### Tests Unitarios del Editor (Vitest)
 
 ```bash
-cd tests/editor
-npm install
-npm test
+npm run test:run
 ```
 
-Los tests E2E cubren:
-- Creación de proyectos
-- Edición de mapas
-- Gestión de assets
-- Compilación del motor
+Ejecuta los tests de ambos proyectos Vitest (`renderer` en `jsdom` y `electron` en `node`).
 
-### Tests del Motor (C++)
+### Tests E2E del Editor (Playwright)
 
 ```bash
-cd engine/tests
-mkdir build && cd build
-cmake ..
-cmake --build .
-ctest
+npm run e2e
+```
+
+Ejecuta flujos completos en directorios temporales aislados:
+- Creación de proyectos desde la plantilla `/default`
+- Edición de mapas y persistencia
+- Edición de entidades
+- Configuración y UI
+- Ejecución del motor
+
+### Tests del Motor (C++ / GoogleTest)
+
+```bash
+cmake -S engine -B engine/build -DCMAKE_TOOLCHAIN_FILE="$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" -DCMAKE_BUILD_TYPE=Release
+cmake --build engine/build --target UnitTests -j 4
+ctest --test-dir engine/build --output-on-failure
 ```
 
 ## Contribuir
