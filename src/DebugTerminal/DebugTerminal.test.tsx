@@ -3,6 +3,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 import { EngineLog } from '../../global/types/engineLog';
 import DebugTerminal from './DebugTerminal';
+import { useEngineStore } from '../ToolBar/EngineGState';
 
 let logCallback: (log: EngineLog) => void;
 let exitCallback: () => void;
@@ -33,6 +34,7 @@ describe('DebugTerminal', () => {
     beforeEach(() => {
         vi.clearAllMocks();
         vi.useFakeTimers();
+        useEngineStore.getState().reset();
     });
 
     afterEach(() => {
@@ -149,12 +151,34 @@ describe('DebugTerminal', () => {
         expect(navigator.clipboard.writeText).toHaveBeenCalled();
         expect(navigator.clipboard.writeText).toHaveBeenCalledWith(expect.stringContaining('[ERR] Critical failure'));
 
-        expect(screen.getByText('✓ copied')).toBeInTheDocument();
+        expect(screen.getByText('copied')).toBeInTheDocument();
 
         act(() => {
             vi.advanceTimersByTime(2000);
         });
 
-        expect(screen.getByText('⎘ copy')).toBeInTheDocument();
+        expect(screen.getByText('copy')).toBeInTheDocument();
+    });
+
+    it('should render build status badge and close button in build mode', () => {
+        useEngineStore.getState().startCompiling();
+        render(<DebugTerminal />);
+
+        expect(screen.getByTestId('debug-terminal-build-status')).toHaveTextContent('Compiling...');
+        expect(screen.getByTestId('debug-terminal-close')).toBeDisabled();
+
+        act(() => {
+            useEngineStore.getState().finishCompiling(true);
+        });
+
+        expect(screen.getByTestId('debug-terminal-build-status')).toHaveTextContent(
+            '✓ Build succeeded'
+        );
+        const closeBtn = screen.getByTestId('debug-terminal-close');
+        expect(closeBtn).not.toBeDisabled();
+
+        fireEvent.click(closeBtn);
+        expect(useEngineStore.getState().runMode).toBeNull();
+        expect(useEngineStore.getState().buildStatus).toBe('idle');
     });
 });

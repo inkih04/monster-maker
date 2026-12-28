@@ -13,6 +13,7 @@ import path from 'node:path';
 import { setupIpcHandlers } from './ipc';
 import defaultMenu from 'electron-default-menu';
 import { setupContextMenuHandlers } from './ipc/contextMenuHandlers';
+import { isEngineSourceAvailable } from './managers/EngineBuildManager';
 import mainI18n from './mainI18n';
 
 const require = createRequire(import.meta.url);
@@ -65,6 +66,19 @@ function buildAppMenu() {
 				},
 			},
 		] as MenuItemConstructorOptions[];
+	}
+
+	if (isEngineSourceAvailable()) {
+		menu.splice(-1, 0, {
+			label: t('menu.engine'),
+			submenu: [
+				{
+					label: t('menu.compileEngine'),
+					type: 'normal',
+					click: () => win?.webContents.send('compile-engine-request'),
+				},
+			],
+		});
 	}
 
 	menu.splice(-1, 0, {

@@ -1,0 +1,48 @@
+{
+	"appId": "com.pokemon.maker",
+	"asar": true,
+	"productName": "PokemonMaker-SDK",
+	"directories": {
+		"output": "release-sdk"
+	},
+	"files": [
+		"dist/**/*",
+		"dist-electron/**/*"
+	],
+	"linux": {
+		"target": [
+			"tar.gz",
+			"AppImage"
+		]
+	},
+	"extraResources": [
+		{
+			"from": "engine/exe",
+			"to": "engine/exe",
+			"filter": [
+				"**/*",
+				"!**/*_[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]*"
+			]
+		},
+		{
+			"from": "default",
+			"to": "default",
+			"filter": [
+				"**/*"
+			]
+		},
+		{
+			"from": "engine",
+			"to": "engine",
+			"filter": [
+				"CMakeLists.txt",
+				"vcpkg.json",
+				"src/**/*",
+				"include/**/*",
+				"shaders/**/*",
+				"resources/**/*",
+				"tests/**/*"
+			]
+		}
+	]
+}

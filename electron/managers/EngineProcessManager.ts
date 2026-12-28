@@ -16,6 +16,10 @@ export class EngineProcessManager {
 		this.mainWindow = window;
 	}
 
+	public isRunning(): boolean {
+		return Boolean(this.engineProcess && !this.engineProcess.killed);
+	}
+
 	private notifyMainWindow<T>(channel: string, data: T): void {
 		if (!this.mainWindow) {
 			console.warn('Main window not set, cannot send notification');

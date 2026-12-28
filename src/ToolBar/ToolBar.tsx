@@ -43,6 +43,7 @@ function ToolBar() {
 	const codeEditorMode = useEngineStore((state) => state.codeEditorMode);
 	const changeEditorMode = useEngineStore((state) => state.changeEditorMode);
 	const isRunning = useEngineStore((state) => state.isRunning);
+	const isCompiling = useEngineStore((state) => state.isCompiling);
 	const runMode = useEngineStore((state) => state.runMode);
 	const setEngineRunning = useEngineStore((state) => state.setEngineRunning);
 	const resetEngineState = useEngineStore((state) => state.resetEngineState);
@@ -119,11 +120,11 @@ function ToolBar() {
 	};
 
 	const shouldDisablePlay = (): boolean => {
-		return isRunning && runMode === 'debug';
+		return isCompiling || (isRunning && runMode === 'debug');
 	};
 
 	const shouldDisableDebug = (): boolean => {
-		return (isRunning && runMode === 'play') || currentMapPath === null;
+		return isCompiling || (isRunning && runMode === 'play') || currentMapPath === null;
 	};
 
 	const handleSelectAreaCopy = () => {
