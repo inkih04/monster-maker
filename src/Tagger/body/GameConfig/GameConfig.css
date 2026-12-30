@@ -24,7 +24,7 @@
 	font-weight: 600;
 	text-transform: uppercase;
 	letter-spacing: 0.05em;
-	color: var(--color-6);
+	color: var(--color-7);
 }
 
 .game-config--input {
@@ -69,7 +69,7 @@
 	background: transparent;
 	border: none;
 	border-radius: var(--radius);
-	color: var(--color-5);
+	color: var(--color-7);
 	cursor: pointer;
 	padding: 0;
 	transition: color 0.15s;
@@ -100,13 +100,13 @@
 
 .game-config--resolution-sep {
 	font-size: 13px;
-	color: var(--color-5);
+	color: var(--color-7);
 	font-weight: 500;
 }
 
 .game-config--resolution-hint {
 	font-size: 11px;
-	color: var(--color-5);
+	color: var(--color-7);
 	margin-left: 2px;
 }
 
@@ -139,7 +139,7 @@
 
 .game-config--checkbox-hint {
 	font-size: 11px;
-	color: var(--color-5);
+	color: var(--color-7);
 	user-select: none;
 }
 
@@ -171,5 +171,5 @@
 
 .game-config--select-option.is-selected {
 	background-color: var(--color-5);
-	color: var(--color-1);
+	color: var(--color-on-accent);
 }

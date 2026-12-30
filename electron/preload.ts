@@ -36,6 +36,8 @@ contextBridge.exposeInMainWorld('api', {
 	selectFile: (defaultPath?: string, filters?: { name: string; extensions: string[] }[]) =>
 		ipcRenderer.invoke('config:selectFile', defaultPath, filters),
 	onLanguageChange: (callback: (lng: string) => void) => subscribe('change-language', callback),
+	onThemeChange: (callback: (theme: 'light' | 'dark' | 'system') => void) =>
+		subscribe('change-theme', callback),
 	exportMap: (mapData: string) => ipcRenderer.invoke('export-map', mapData),
 	onExportMapRequest: (callback: () => void) => subscribe('export-map-request', callback),
 	onExportMapPNGRequest: (callback: () => void) => subscribe('export-map-PNG-request', callback),
@@ -135,6 +137,8 @@ contextBridge.exposeInMainWorld('api', {
 	deleteFolder: (folderNode: FolderNode, pd: ProjectData) =>
 		ipcRenderer.invoke('config:deleteFolder', folderNode, pd),
 	notifyLanguageChange: (lng: string) => ipcRenderer.send('language-changed', lng),
+	notifyThemeChange: (theme: 'light' | 'dark' | 'system') =>
+		ipcRenderer.send('theme-changed', theme),
 	getEngineConfig: (pd: ProjectData) => ipcRenderer.invoke('config:getEngineConfig', pd),
 
 	updateShaders: (pd: ProjectData, shaders: Record<string, number>) =>

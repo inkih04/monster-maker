@@ -5,22 +5,25 @@ function getCssVar(name: string): string {
 }
 
 export function buildTheme(): Monaco.editor.IStandaloneThemeData {
-	const c1 = getCssVar('--color-1');
-	const c2 = getCssVar('--color-2');
-	const c3 = getCssVar('--color-3');
-	const c4 = getCssVar('--color-4');
-	const c5 = getCssVar('--color-5');
-	const c6 = getCssVar('--color-6');
-	const c7 = getCssVar('--color-7');
-	const c9 = getCssVar('--color-9');
-	const linecolor = getCssVar('--editor-line');
+	const isDark =
+		typeof document !== 'undefined' && document.documentElement.dataset.theme === 'dark';
+
+	const c1 = getCssVar('--color-1') || (isDark ? '#3b4252' : '#f1f4fe');
+	const c2 = getCssVar('--color-2') || (isDark ? '#2e3440' : '#e4e6ed');
+	const c3 = getCssVar('--color-3') || (isDark ? '#434c5e' : '#c8cad3');
+	const c4 = getCssVar('--color-4') || (isDark ? '#4c566a' : '#a9adb9');
+	const c5 = getCssVar('--color-5') || (isDark ? '#5e6980' : '#9094a3');
+	const c6 = getCssVar('--color-6') || (isDark ? '#7b869e' : '#7f8496');
+	const c7 = getCssVar('--color-7') || (isDark ? '#97a1b5' : '#777c91');
+	const c9 = getCssVar('--color-9') || (isDark ? '#c8d0dc' : '#2d2d22');
+	const linecolor = getCssVar('--editor-line') || (isDark ? '#363d4c' : '#eaedf5');
 
 	const token = (hex: string) => hex.replace('#', '');
-	const electricBlue = '0055ff';
-	const iceBlue = '0088cc';
+	const electricBlue = isDark ? '61afef' : '0055ff';
+	const iceBlue = isDark ? '88c0d0' : '0088cc';
 
 	return {
-		base: 'vs',
+		base: isDark ? 'vs-dark' : 'vs',
 		inherit: true,
 		rules: [
 			{ token: '', foreground: token(c9) },

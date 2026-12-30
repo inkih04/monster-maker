@@ -63,6 +63,10 @@
 	color: var(--color-4);
 }
 
+:root[data-theme='dark'] .tilemap-controls-name span {
+	color: var(--color-8);
+}
+
 .zoom-btn {
 	width: 32px;
 	height: 32px;
@@ -94,6 +98,18 @@
 	min-width: 50px;
 	text-align: center;
 	font-family: monospace;
+}
+
+:root[data-theme='dark'] .zoom-level {
+	color: var(--color-8);
+}
+
+:root[data-theme='dark'] .zoom-btn {
+	color: var(--color-8);
+}
+
+:root[data-theme='dark'] .zoom-btn:hover {
+	color: var(--color-2);
 }
 
 

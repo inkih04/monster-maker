@@ -88,7 +88,7 @@
 
 .save--btn-confirm {
 	background-color: #16a34a;
-	color: var(--color-1);
+	color: var(--color-on-accent);
 }
 
 .save--btn-confirm:hover {

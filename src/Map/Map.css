@@ -79,6 +79,18 @@
 	background-color: var(--color-8);
 }
 
+:root[data-theme='dark'] .layer-button {
+	color: var(--color-8);
+}
+
+:root[data-theme='dark'] .layer-button:hover {
+	color: var(--color-2);
+}
+
+:root[data-theme='dark'] .layer-active {
+	color: var(--color-2);
+}
+
 .map-controls-zoom {
 	display: flex;
 	align-items: center;

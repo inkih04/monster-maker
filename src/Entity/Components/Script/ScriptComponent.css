@@ -177,7 +177,7 @@
 }
 
 .script--prop-delete:hover {
-	background: #fde8e8;
+	background: var(--danger-hover-bg);
 	color: #c0392b;
 }
 

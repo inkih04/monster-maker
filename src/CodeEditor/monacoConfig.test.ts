@@ -124,4 +124,21 @@ describe('monacoConfig Lua completions', () => {
 		expect(byLabel.get('Audio.pauseMusic')?.insertText).toContain('true');
 		expect(byLabel.get('UI.open')?.insertText).toContain('Tags.');
 	});
+
+	it('builds vs theme in light mode and vs-dark theme with bright accents in dark mode', async () => {
+		const { buildTheme } = await import('./monacoConfig');
+
+		document.documentElement.dataset.theme = 'light';
+		const lightTheme = buildTheme();
+		expect(lightTheme.base).toBe('vs');
+		expect(lightTheme.colors['editorCursor.foreground']).toBe('0055ff');
+
+		document.documentElement.dataset.theme = 'dark';
+		const darkTheme = buildTheme();
+		expect(darkTheme.base).toBe('vs-dark');
+		expect(darkTheme.colors['editorCursor.foreground']).toBe('61afef');
+		expect(darkTheme.rules.find((r) => r.token === 'number')?.foreground).toBe('88c0d0');
+
+		delete document.documentElement.dataset.theme;
+	});
 });

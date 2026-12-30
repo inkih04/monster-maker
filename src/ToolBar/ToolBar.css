@@ -39,8 +39,19 @@
 	border: transparent;
 	border-radius: var(--radius);
 	font-size: var(--font-md);
+	color: var(--color-9);
 	padding: 2px;
 	transition: all 0.2s ease;
+}
+
+:root[data-theme='dark'] .tool-button {
+	color: var(--color-7);
+}
+
+:root[data-theme='dark'] .tool-button:hover,
+:root[data-theme='dark'] .tool-button.active {
+	background-color: var(--color-5);
+	color: var(--color-9);
 }
 
 .tool-button:hover {
@@ -134,4 +145,11 @@
 .debug-botton {
 	fill: #0dd002a2;
 	stroke-width: 1.5;
+}
+
+:root[data-theme='dark'] .play-button,
+:root[data-theme='dark'] .pause-button,
+:root[data-theme='dark'] .pause-button2,
+:root[data-theme='dark'] .debug-botton {
+	color: #000000;
 }
