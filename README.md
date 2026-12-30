@@ -1,9 +1,9 @@
 # MonsterMaker
 
-**Editor de Fangames + Motor 2D en C++**
+**Fangame Editor + 2D C++ Engine**
 
-MonsterMaker es una herramienta completa de creación de fangames 2D estilo Pokémon, que combina un editor visual moderno construido con Electron y React, con un potente motor de juego desarrollado en C++ y OpenGL.
-Creado como parte de mi trabajo de final de grado (TFG) en la Facultad de Ingieneria de Barcelona (UPC FIB)
+MonsterMaker is a complete 2D Pokémon-style fangame creation tool that combines a modern visual editor built with Electron and React with a powerful game engine written in C++ and OpenGL.
+Created as part of my Bachelor's Thesis (TFG) at the Barcelona School of Informatics (UPC FIB).
 
 ![Version](https://img.shields.io/badge/version-0.1.0-blue.svg)
 ![License](https://img.shields.io/badge/license-MIT-green.svg)
@@ -16,110 +16,109 @@ Creado como parte de mi trabajo de final de grado (TFG) en la Facultad de Ingien
 
 ---
 
-## Tabla de Contenidos
+## Table of Contents
 
-- [Capturas de Pantalla](#-capturas-de-pantalla-interface)
-- [Descripción](#descripción)
-- [Características Principales](#características-principales)
-- [Arquitectura del Proyecto](#arquitectura-del-proyecto)
-- [Tecnologías Utilizadas](#tecnologías-utilizadas)
-- [Requisitos del Sistema](#requisitos-del-sistema)
-- [Instalación](#instalación)
-- [Estructura del Proyecto](#estructura-del-proyecto)
-- [Diagrama de Arquitectura](#diagrama-de-arquitectura)
-- [Uso](#uso)
-- [Documentación](#documentación)
+- [Screenshots (Interface)](#-screenshots-interface)
+- [Description](#description)
+- [Key Features](#key-features)
+- [Project Architecture](#project-architecture)
+- [Technologies Used](#technologies-used)
+- [System Requirements](#system-requirements)
+- [Installation](#installation)
+- [Engine Architecture (UML)](#engine-architecture-uml)
+- [Usage](#usage)
+- [Documentation](#documentation)
 - [Testing](#testing)
-- [Contribuir](#contribuir)
-- [Licencia](#licencia)
+- [Contributing](#contributing)
+- [License](#license)
 
 ---
 
-## 📸 Capturas de Pantalla (Interface)
+## 📸 Screenshots (Interface)
 
 <details>
-  <summary><b>Haz clic aquí para desplegar las imágenes del editor 💻</b></summary>
+  <summary><b>Click here to expand editor screenshots 💻</b></summary>
   <br>
 
-### Vista del Editor de Mapas
-Representación del espacio de trabajo visual donde se gestionan las capas y el diseño de niveles del juego.
-<img src="img/MonsterMaker.png" alt="MonsterMaker Editor de Mapas" width="100%">
+### Map Editor View
+Visual workspace for managing layers and designing game levels.
+<img src="img/MonsterMaker.png" alt="MonsterMaker Map Editor" width="100%">
 
-### Gestor de UI
-Módulo encargado de la creación de elementos de UI.
-<img src="img/UI.png" alt="Gestor de UI" width="100%">
+### UI Manager
+Module for creating and managing in-game UI elements.
+<img src="img/UI.png" alt="UI Manager" width="100%">
 
-### Gestor de Locales
-Módulo encargado de gestionar importar y exportar locales
-<img src="img/Locales.png" alt="Editor de Locales" width="100%">
+### Locales Manager
+Module for managing, importing, and exporting localization tables.
+<img src="img/Locales.png" alt="Locales Editor" width="100%">
 
-### Gestor de Dialogos
-Módulo encargado de gestionar y crear diálogos.
-<img src="img/Dialog.png" alt="Editor de diálogos" width="100%">
+### Dialog Manager
+Module for creating and managing dialog chains.
+<img src="img/Dialog.png" alt="Dialog Editor" width="100%">
 
-### Modo Debug
-Modo debug junto con su terminal al incializar el motor permite ver colisiones y triggers 
-<img src="img/Engine.png" alt="Editor de diálogos" width="100%">
+### Debug Mode
+Debug mode with its live terminal when launching the engine, allowing you to inspect collisions and triggers.
+<img src="img/Engine.png" alt="Engine Debug Terminal" width="100%">
 </details>
 
 ---
 
-## Descripción
+## Description
 
-MonsterMaker es una herramienta especializada para crear videojuegos 2D estilo Pokémon sin necesidad de programar en C++. El proyecto está diseñado como un Trabajo de Fin de Grado (TFG) y se compone de dos componentes principales que trabajan en conjunto:
+MonsterMaker is a specialized tool for creating 2D Pokémon-style video games without needing to write C++. The project was designed as a Bachelor's Thesis (TFG) and consists of two main components working together:
 
-### 🖥️ Editor Visual (Game Editor)
+### 🖥️ Visual Editor (Game Editor)
 
-Aplicación de escritorio desarrollada con Electron y React que proporciona una interfaz gráfica intuitiva para:
+A desktop application built with Electron and React that provides an intuitive graphical interface to:
 
-- Crear y editar mapas 2D basados en tiles
-- Gestionar sprites, tilesets y animaciones
-- Configurar entidades, eventos y comportamientos del juego
-- Administrar todos los recursos (assets) del proyecto
-- Generar archivos de configuración en formato JSON
-- Compilar automáticamente el proyecto final
+- Create and edit tile-based 2D maps
+- Manage sprites, tilesets, and animations
+- Configure entities, events, and game behaviors
+- Manage all project assets and resources
+- Generate configuration files in JSON format
+- Automatically build the final project
 
-### ⚙️ Motor del Juego (Game Engine)
+### ⚙️ Game Engine
 
-Motor 2D de alto rendimiento escrito en C++ con OpenGL que:
+A high-performance 2D engine written in C++ with OpenGL that:
 
-- Renderiza gráficos 2D: tilemaps, sprites y efectos visuales
-- Ejecuta la lógica del juego mediante un sistema de estados
-- Carga y procesa los datos generados por el editor
-- Soporta scripting en Lua para lógica personalizada
-- Produce ejecutables finales optimizados del juego
+- Renders 2D graphics: tilemaps, sprites, and visual effects
+- Runs game logic through a state machine
+- Loads and processes data generated by the editor
+- Supports Lua scripting for custom logic
+- Produces optimized final game executables
 
-El editor genera archivos JSON que el motor C++ lee y procesa, permitiendo al usuario compilar su fangame directamente desde la interfaz del editor.
-
----
-
-## Características Principales
-
-### Editor de Juegos
-
-- **Editor de Tilemaps**: Construcción visual de mapas con sistema de capas
-- **Gestor de Assets**: Organización centralizada de sprites, tilesets y recursos
-- **Sistema de Eventos**: Configuración de triggers y comportamientos sin código
-- **Previsualización en Tiempo Real**: Visualiza cambios instantáneamente
-- **Exportación de Proyectos**: Genera estructura completa y compilable
-- **Gestión de Estado con Zustand**: Manejo eficiente del estado de la aplicación
-
-### Motor del Juego
-
-- **Renderizado OpenGL**: Gráficos 2D optimizados y eficientes
-- **Sistema ECS**: Arquitectura Entity-Component-System para máxima flexibilidad
-- **Gestión de Estados**: Sistema robusto para exploración, combate, menús, etc.
-- **Scripting con Lua**: Extensión de lógica del juego mediante scripts
-- **Sistema de Audio**: Integración con SoLoud para música y efectos de sonido
-- **Gestión de Recursos**: Carga optimizada de texturas, sonidos y fuentes
-- **Sistema de Input**: Manejo completo de teclado y ratón
-- **UI con RmlUI**: Interfaz de usuario declarativa y personalizable
+The editor generates JSON files that the C++ engine reads and processes, allowing users to build and run their fangame directly from the editor interface.
 
 ---
 
-## Arquitectura del Proyecto
+## Key Features
 
-MonsterMaker sigue una arquitectura de dos capas claramente diferenciadas:
+### Game Editor
+
+- **Tilemap Editor**: Visual map building with a layer system
+- **Asset Manager**: Centralized organization of sprites, tilesets, and resources
+- **Event System**: Configure triggers and behaviors without code
+- **Real-Time Preview**: View changes instantly
+- **Project Export**: Generates a complete, buildable structure
+- **State Management with Zustand**: Efficient application state handling
+
+### Game Engine
+
+- **OpenGL Rendering**: Optimized and efficient 2D graphics
+- **ECS System**: Entity-Component-System architecture for maximum flexibility
+- **State Management**: Robust system for exploration, combat, menus, etc.
+- **Lua Scripting**: Extend game logic through scripts
+- **Audio System**: SoLoud integration for music and sound effects
+- **Resource Management**: Optimized loading of textures, sounds, and fonts
+- **Input System**: Complete keyboard and mouse handling
+- **UI with RmlUI**: Declarative and customizable user interface
+
+---
+
+## Project Architecture
+
+MonsterMaker follows a clearly separated two-layer architecture:
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
@@ -134,7 +133,7 @@ MonsterMaker sigue una arquitectura de dos capas claramente diferenciadas:
                            │ JSON Files
                            ▼
 ┌─────────────────────────────────────────────────────────────┐
-│                   MOTOR (C++ / OpenGL)                       │
+│                   ENGINE (C++ / OpenGL)                      │
 │  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌────────────┐ │
 │  │ Renderer │  │   ECS    │  │  States  │  │    Lua     │ │
 │  │ (OpenGL) │  │  System  │  │  Manager │  │  Scripting │ │
@@ -142,131 +141,131 @@ MonsterMaker sigue una arquitectura de dos capas claramente diferenciadas:
 └─────────────────────────────────────────────────────────────┘
 ```
 
-### Flujo de Trabajo
+### Workflow
 
-1. El usuario crea y edita su juego en el **Editor Visual**
-2. El editor genera archivos **JSON** con la configuración del juego
-3. El **Motor C++** lee estos archivos y construye el juego
-4. El motor se **compila automáticamente** desde el editor
-5. Se genera un **ejecutable final** jugable
-
----
-
-## Tecnologías Utilizadas
-
-### Editor Visual (Frontend)
-
-| Tecnología | Propósito |
-|-----------|-----------|
-| **Electron** | Aplicación de escritorio multiplataforma |
-| **React 18+** | Interfaz de usuario modular y reactiva |
-| **TypeScript** | Tipado estático para mayor robustez |
-| **Zustand** | Gestión de estado global simplificada |
-| **HTML/CSS** | Diseño y estilos de la interfaz |
-
-### Backend del Editor
-
-| Tecnología | Propósito |
-|-----------|-----------|
-| **Node.js** | Procesos del sistema y gestión de archivos |
-| **File System API** | Lectura y escritura de proyectos |
-
-### Motor del Juego (Game Engine)
-
-| Tecnología | Propósito |
-|-----------|-----------|
-| **C++17/20** | Lenguaje base del motor |
-| **OpenGL** | Renderizado de gráficos 2D |
-| **GLFW** | Gestión de ventanas y entrada |
-| **GLM** | Matemáticas para gráficos |
-| **stb_image** | Carga de imágenes |
-| **SoLoud** | Sistema de audio |
-| **Lua** | Scripting para eventos y lógica personalizada |
-| **sol2** | Bindings C++ ↔ Lua |
-| **nlohmann/json** | Parseo de archivos JSON |
-| **RmlUI** | Sistema de interfaz de usuario |
-| **CMake** | Sistema de compilación |
-| **vcpkg** | Gestión de dependencias |
-
-### Documentación y Testing
-
-| Herramienta | Propósito |
-|------------|-----------|
-| **VitePress** | Documentación técnica, arquitectura UML (Mermaid) y referencia de la API Lua |
-| **Vitest** | Tests unitarios del editor (React + backend Electron) |
-| **Playwright** | Testing E2E automatizado del editor |
-| **GoogleTest** | Tests unitarios del motor en C++ |
+1. The user creates and edits their game in the **Visual Editor**
+2. The editor generates **JSON** files with the game configuration
+3. The **C++ Engine** reads these files and builds the game
+4. The engine is **automatically compiled** from the editor
+5. A playable **final executable** is produced
 
 ---
 
-## Requisitos del Sistema
+## Technologies Used
 
-### Para el Editor
+### Visual Editor (Frontend)
 
-- **Sistema Operativo**: Windows 10/11, macOS 10.15+, Linux
-- **Node.js**: v18 o superior
-- **npm**: v9 o superior
-- **RAM**: Mínimo 4GB (recomendado 8GB)
+| Technology | Purpose |
+|-----------|---------|
+| **Electron** | Cross-platform desktop application |
+| **React 18+** | Modular and reactive user interface |
+| **TypeScript** | Static typing for greater robustness |
+| **Zustand** | Simplified global state management |
+| **HTML/CSS** | Interface layout and styling |
 
-### Para el Motor
+### Editor Backend
 
-- **Compilador**: 
-  - Windows: Visual Studio 2019+ con C++17
-  - Linux: GCC 9+ o Clang 10+
-  - macOS: Xcode 12+ con Command Line Tools
-- **CMake**: v3.20 o superior
-- **vcpkg**: Última versión
-- **OpenGL**: 3.3 o superior
-- **RAM**: Mínimo 2GB
+| Technology | Purpose |
+|-----------|---------|
+| **Node.js** | System processes and file management |
+| **File System API** | Reading and writing project files |
+
+### Game Engine
+
+| Technology | Purpose |
+|-----------|---------|
+| **C++17/20** | Core engine language |
+| **OpenGL** | 2D graphics rendering |
+| **GLFW** | Window and input management |
+| **GLM** | Graphics math library |
+| **stb_image** | Image loading |
+| **SoLoud** | Audio system |
+| **Lua** | Scripting for events and custom logic |
+| **sol2** | C++ ↔ Lua bindings |
+| **nlohmann/json** | JSON file parsing |
+| **RmlUI** | User interface system |
+| **CMake** | Build system |
+| **vcpkg** | Dependency management |
+
+### Documentation & Testing
+
+| Tool | Purpose |
+|------|---------|
+| **VitePress** | Technical documentation, UML architecture (Mermaid), and Lua API reference |
+| **Vitest** | Editor unit tests (React + Electron backend) |
+| **Playwright** | Automated E2E testing for the editor |
+| **GoogleTest** | C++ engine unit tests |
 
 ---
 
-## Instalación
+## System Requirements
 
-### 1. Clonar el Repositorio
+### For the Editor
+
+- **Operating System**: Windows 10/11, macOS 10.15+, Linux
+- **Node.js**: v18 or higher
+- **npm**: v9 or higher
+- **RAM**: Minimum 4 GB (8 GB recommended)
+
+### For the Engine
+
+- **Compiler**:
+  - Windows: Visual Studio 2019+ with C++17
+  - Linux: GCC 9+ or Clang 10+
+  - macOS: Xcode 12+ with Command Line Tools
+- **CMake**: v3.20 or higher
+- **vcpkg**: Latest version
+- **OpenGL**: 3.3 or higher
+- **RAM**: Minimum 2 GB
+
+---
+
+## Installation
+
+### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/usuario/monstermaker.git
-cd monstermaker
+git clone https://github.com/inkih04/monster-maker.git
+cd monster-maker
 ```
 
-### 2. Instalar el Editor
+### 2. Install the Editor
 
 ```bash
-cd editor
 npm install
 npm run build
 ```
 
-### 3. Configurar el Motor
+### 3. Configure the Engine
 
-#### Instalar vcpkg (si no está instalado)
+#### Install vcpkg (if not already installed)
 
 ```bash
 git clone https://github.com/Microsoft/vcpkg.git
 cd vcpkg
 ./bootstrap-vcpkg.sh  # Linux/macOS
-# o
+# or
 bootstrap-vcpkg.bat   # Windows
 ```
 
-#### Compilar el Motor
+#### Build the Engine
 
 ```bash
 cd engine
 mkdir build && cd build
-cmake .. -DCMAKE_TOOLCHAIN_FILE=[ruta-a-vcpkg]/scripts/buildsystems/vcpkg.cmake
+cmake .. -DCMAKE_TOOLCHAIN_FILE=[path-to-vcpkg]/scripts/buildsystems/vcpkg.cmake
 cmake --build . --config Release
 ```
 
-### 4. Ejecutar el Editor
+### 4. Run the Editor
 
 ```bash
-cd editor
-npm start
+npm run dev
 ```
 
-### Arquitectura del Motor (UML)
+---
+
+## Engine Architecture (UML)
 
 ```mermaid
 classDiagram
@@ -458,61 +457,61 @@ classDiagram
     }
 ```
 
-### Componentes Principales
+### Core Components
 
 #### Application
-Punto de entrada principal del motor. Gestiona el ciclo de vida de la aplicación y coordina el `Engine`, `StateManager`, `ScriptEngine` y `AudioService`.
+Main entry point of the engine. Manages the application lifecycle and coordinates `Engine`, `StateManager`, `ScriptEngine`, and `AudioService`.
 
 #### Engine
-Núcleo del motor gráfico. Maneja la ventana GLFW, la cámara, los shaders y el bucle principal de renderizado.
+Core of the graphics engine. Handles the GLFW window, camera, shaders, and main rendering loop.
 
 #### StateManager
-Gestiona una pila de estados del juego (exploración, combate, menús, etc.), permitiendo transiciones fluidas entre diferentes modos de juego.
+Manages a stack of game states (exploration, combat, menus, etc.), enabling smooth transitions between different game modes.
 
 #### Entity Component System (ECS)
-- **Entity**: Contenedor genérico de componentes
-- **Component**: Comportamientos modulares (posición, renderizado, colisión, etc.)
-- **EntityManager**: Gestiona el ciclo de vida de todas las entidades
+- **Entity**: Generic container of components
+- **Component**: Modular behaviors (position, rendering, collision, etc.)
+- **EntityManager**: Manages the lifecycle of all entities
 
 #### ScriptEngine
-Motor de scripting Lua que permite extender la funcionalidad del juego sin recompilar. Incluye bindings para entidades, componentes y sistemas del motor.
+Lua scripting engine that extends game functionality without recompiling. Includes bindings for entities, components, and engine systems.
 
 #### AudioService
-Sistema de audio basado en SoLoud con soporte para música de fondo, efectos de sonido y control de volumen independiente.
+SoLoud-based audio system supporting background music, sound effects, and independent volume control.
 
 #### ResourceManager
-Gestión centralizada de recursos (texturas, sonidos, fuentes) con caché automático para optimizar el rendimiento.
+Centralized management of resources (textures, sounds, fonts) with automatic caching to optimize performance.
 
 ---
 
-## Uso
+## Usage
 
-### Crear un Nuevo Proyecto
+### Create a New Project
 
-1. Abre el editor MonsterMaker
-2. Selecciona "Nuevo Proyecto"
-3. Configura el nombre y la ubicación del proyecto
-4. El editor generará la estructura base del proyecto
+1. Open the MonsterMaker editor
+2. Select "New Project"
+3. Configure the project name and location
+4. The editor generates the base project structure
 
-### Editar Mapas
+### Edit Maps
 
-1. Navega a la sección "Maps" en el editor
-2. Carga un tileset desde "Assets"
-3. Utiliza las herramientas de pincel para construir tu mapa
-4. Configura colisiones y propiedades de tiles
-5. Guarda el mapa (se generará un archivo JSON)
+1. Navigate to the "Maps" section in the editor
+2. Load a tileset from "Assets"
+3. Use the brush tools to build your map
+4. Configure collisions and tile properties
+5. Save the map (a JSON file is generated)
 
-### Añadir Eventos
+### Add Events
 
-1. Selecciona un tile o área del mapa
-2. Haz clic en "Add Event"
-3. Configura el trigger (interacción, colisión, etc.)
-4. Escribe el script Lua asociado o selecciona una acción predefinida
+1. Select a tile or area on the map
+2. Click "Add Event"
+3. Configure the trigger (interaction, collision, etc.)
+4. Write the associated Lua script or choose a predefined action
 
-### Ejemplo de Script Lua
+### Example Lua Script
 
 ```lua
--- Script de evento: puerta que cambia de mapa
+-- Event script: door that loads another map
 function onInteract(self, other)
     if other:getTag() == EntityTag.PLAYER then
         Audio:playSound(Tags.doorSound)
@@ -521,25 +520,25 @@ function onInteract(self, other)
 end
 ```
 
-### Compilar el Juego
+### Build the Game
 
-1. Haz clic en "Build" en el menú principal
-2. El editor invocará CMake para compilar el motor
-3. Se generará un ejecutable en la carpeta `build/`
-4. El juego estará listo para distribuir
+1. Click "Build" in the main menu
+2. The editor invokes CMake to compile the engine
+3. An executable is generated in the `build/` folder
+4. The game is ready to distribute
 
 ---
 
-## Documentación
+## Documentation
 
-La documentación técnica completa (en inglés, pensada para portfolio y referencia rápida) está construida con **VitePress** y diagramas **Mermaid**, y se publica automáticamente en GitHub Pages:
+The complete technical documentation (in English, designed for portfolio showcasing and quick reference) is built with **VitePress** and **Mermaid** diagrams, and is automatically deployed to GitHub Pages:
 
-- 🌐 **Web publicada**: [https://inkih04.github.io/monster-maker/](https://inkih04.github.io/monster-maker/)
-- **Guide**: Instalación, modos Standard vs SDK, recorrido del editor, ciclo de vida Lua y Data Binding con RmlUi
-- **Architecture**: Arquitectura híbrida Editor ↔ Motor, diagramas UML en Mermaid, patrones de diseño y optimizaciones OpenGL / Spatial Hash
-- **Lua API Reference**: Documentación completa y sincronizada con `ScriptBindings.cpp`
+- 🌐 **Published site**: [https://inkih04.github.io/monster-maker/](https://inkih04.github.io/monster-maker/)
+- **Guide**: Installation, Standard vs SDK modes, editor walkthrough, Lua lifecycle, and RmlUi data binding
+- **Architecture**: Hybrid Editor ↔ Engine architecture, Mermaid UML diagrams, design patterns, and OpenGL / Spatial Hash optimizations
+- **Lua API Reference**: Complete documentation synchronized with `ScriptBindings.cpp`
 
-Para ejecutarla o compilarla en local:
+To run or build it locally:
 
 ```bash
 npm --prefix docs install
@@ -551,28 +550,28 @@ npm run docs:build
 
 ## Testing
 
-### Tests Unitarios del Editor (Vitest)
+### Editor Unit Tests (Vitest)
 
 ```bash
 npm run test:run
 ```
 
-Ejecuta los tests de ambos proyectos Vitest (`renderer` en `jsdom` y `electron` en `node`).
+Runs tests across both Vitest projects (`renderer` in `jsdom` and `electron` in `node`).
 
-### Tests E2E del Editor (Playwright)
+### Editor E2E Tests (Playwright)
 
 ```bash
 npm run e2e
 ```
 
-Ejecuta flujos completos en directorios temporales aislados:
-- Creación de proyectos desde la plantilla `/default`
-- Edición de mapas y persistencia
-- Edición de entidades
-- Configuración y UI
-- Ejecución del motor
+Runs end-to-end flows in isolated temporary directories:
+- Project creation from the `/default` template
+- Map editing and persistence
+- Entity editing
+- Configuration and UI
+- Engine execution
 
-### Tests del Motor (C++ / GoogleTest)
+### Engine Tests (C++ / GoogleTest)
 
 ```bash
 cmake -S engine -B engine/build -DCMAKE_TOOLCHAIN_FILE="$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" -DCMAKE_BUILD_TYPE=Release
@@ -580,19 +579,18 @@ cmake --build engine/build --target UnitTests -j 4
 ctest --test-dir engine/build --output-on-failure
 ```
 
-## Contribuir
+## Contributing
 
-Este proyecto es parte de un Trabajo de Fin de Grado (TFG) y actualmente no acepta contribuciones externas. Sin embargo, puedes:
+This project is part of a Bachelor's Thesis (TFG) and is not currently accepting external contributions. However, you can:
 
-- Reportar bugs a través de Issues
-- Sugerir características nuevas
-- Hacer fork del proyecto para tus propios propósitos educativos
+- Report bugs through Issues
+- Suggest new features
+- Fork the project for your own educational purposes
 
 ---
 
-## Licencia
+## License
 
-Este proyecto está licenciado bajo la Licencia MIT. Consulta el archivo `LICENSE` para más detalles.
+This project is licensed under the MIT License. See the `LICENSE` file for more details.
 
-**MonsterMaker** - Creando fangames con pasión y tecnología moderna.
-
+**MonsterMaker** - Creating fangames with passion and modern technology.
