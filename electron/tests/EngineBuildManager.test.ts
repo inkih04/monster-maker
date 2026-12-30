@@ -435,4 +435,23 @@ describe('EngineBuildManager', () => {
 		expect(missingRes.success).toBe(false);
 		expect(missingRes.error).toContain('CMakeLists.txt not found');
 	});
+
+	it('cancels an active build process and returns false when idle', async () => {
+		expect(manager.cancelBuild()).toBe(false);
+		expect(manager.isBuilding()).toBe(false);
+
+		writeValidCmakeCache(buildDir, engineDir);
+		const buildChild = new MockBuildProcess();
+		mocks.spawn.mockReturnValueOnce(buildChild);
+
+		const buildPromise = manager.compileEngine(null);
+		expect(manager.isBuilding()).toBe(true);
+		expect(manager.cancelBuild()).toBe(true);
+		expect(buildChild.kill).toHaveBeenCalledTimes(1);
+		expect(manager.isBuilding()).toBe(false);
+
+		buildChild.emit('close', null);
+		const result = await buildPromise;
+		expect(result.success).toBe(false);
+	});
 });

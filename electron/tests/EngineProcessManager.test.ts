@@ -77,6 +77,14 @@ describe('EngineProcessManager', () => {
 		});
 	});
 
+	it('rejects mapPath escaping the project directory', () => {
+		expect(manager.runEngine(pd, '../../outside.map')).toEqual({
+			success: false,
+			error: 'Path escapes project directory',
+		});
+		expect(mocks.spawn).not.toHaveBeenCalled();
+	});
+
 	it('selects macOS executable on darwin', () => {
 		Object.defineProperty(process, 'platform', { value: 'darwin', configurable: true });
 		const macExe = path.join(tempDir, pd.name, 'MonsterMakerEngineMac');
@@ -144,5 +152,19 @@ describe('EngineProcessManager', () => {
 		expect(orphanManager.runEngine(pd)).toEqual({ success: true });
 		child.stdout.emit('data', Buffer.from('[ENGINE] hi\n'));
 		expect(warnSpy).toHaveBeenCalled();
+	});
+
+	it('skips notifications without throwing when mainWindow or webContents is destroyed', () => {
+		const destroyedSend = vi.fn();
+		manager.setMainWindow({
+			isDestroyed: () => true,
+			webContents: { send: destroyedSend, isDestroyed: () => false },
+		} as unknown as BrowserWindow);
+
+		const child = new MockChildProcess();
+		mocks.spawn.mockReturnValue(child);
+		expect(manager.runEngine(pd)).toEqual({ success: true });
+		expect(() => child.stdout.emit('data', Buffer.from('[ENGINE] late log\n'))).not.toThrow();
+		expect(destroyedSend).not.toHaveBeenCalled();
 	});
 });

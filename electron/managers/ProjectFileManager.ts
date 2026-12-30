@@ -5,7 +5,13 @@ import { ProjectFile } from '../../global/types/projectFile';
 import FolderNode from '../../global/types/folderNode';
 import { FileSystemService } from './FileSystemService';
 import { ProjectWatcherManager } from './ProjectWatcherManager';
-import checkInvalidChars from '../../global/checks/checkInvalidChars';
+import {
+	isPathInsideRoot,
+	normalizeSlashes,
+	resolveContainedPath,
+	validateEntryName,
+	type ResolvedContainedPath,
+} from './pathSecurity';
 
 export interface SaveFileOptions {
 	createDirs?: boolean;
@@ -19,35 +25,15 @@ export interface CopyExternalFileResult {
 	errorCode?: 'FILE_EXISTS' | 'SOURCE_NOT_FOUND' | 'INVALID_NAME';
 }
 
-type ResolvedProjectPath =
-	| { ok: true; fullPath: string; normalizedRelative: string }
-	| { ok: false; error: string };
-
 export class ProjectFileManager {
 	constructor(
 		private readonly fileSystemService: FileSystemService = new FileSystemService(),
 		private readonly watcherManager?: ProjectWatcherManager
 	) {}
 
-	private normalizePath(p: string): string {
-		return p.replace(/\\/g, '/');
-	}
-
-	private resolveProjectFilePath(pd: ProjectData, relativePath: string): ResolvedProjectPath {
-		const projectPath = path.resolve(this.fileSystemService.getProjectPath(pd));
-		const normalizedInput = this.normalizePath(relativePath);
-		const fullPath = path.resolve(projectPath, normalizedInput);
-		const rel = path.relative(projectPath, fullPath);
-
-		if (rel.startsWith('..') || path.isAbsolute(rel)) {
-			return { ok: false, error: 'Path escapes project directory' };
-		}
-
-		return {
-			ok: true,
-			fullPath,
-			normalizedRelative: this.normalizePath(rel),
-		};
+	private resolveProjectFilePath(pd: ProjectData, relativePath: string): ResolvedContainedPath {
+		const projectPath = this.fileSystemService.getProjectPath(pd);
+		return resolveContainedPath(projectPath, relativePath, { allowRoot: false });
 	}
 
 	public deleteFile(relativePath: string, pd: ProjectData): boolean {
@@ -76,10 +62,10 @@ export class ProjectFileManager {
 	}
 
 	private isEssentialFolder(relativeFolderPath: string): boolean {
-		const normalized = this.normalizePath(relativeFolderPath);
+		const normalized = normalizeSlashes(relativeFolderPath);
 		const essentialPaths = this.fileSystemService
 			.getRequiredProjectPaths()
-			.map((p) => this.normalizePath(p));
+			.map((p) => normalizeSlashes(p));
 
 		return essentialPaths.some(
 			(essential) => normalized === essential || essential.startsWith(normalized + '/')
@@ -91,7 +77,13 @@ export class ProjectFileManager {
 		pd: ProjectData
 	): { success: boolean; error?: string; errorCode?: 'ESSENTIAL_FOLDER' } {
 		try {
-			if (this.isEssentialFolder(folderNode.path)) {
+			const projectPath = this.fileSystemService.getProjectPath(pd);
+			const resolved = resolveContainedPath(projectPath, folderNode.path, { allowRoot: false });
+			if (!resolved.ok) {
+				return { success: false, error: resolved.error };
+			}
+
+			if (this.isEssentialFolder(resolved.normalizedRelative)) {
 				return {
 					success: false,
 					error: `Cannot delete essential project folder: "${folderNode.name}"`,
@@ -99,9 +91,7 @@ export class ProjectFileManager {
 				};
 			}
 
-			const projectPath = this.fileSystemService.getProjectPath(pd);
-			const fullFolderPath = path.join(projectPath, folderNode.path);
-			return this.fileSystemService.deleteFolder(fullFolderPath);
+			return this.fileSystemService.deleteFolder(resolved.fullPath);
 		} catch (error) {
 			return { success: false, error: String(error) };
 		}
@@ -180,6 +170,12 @@ export class ProjectFileManager {
 
 	public renameFile(relativePath: string, newFileName: string, pd: ProjectData): boolean {
 		try {
+			const nameCheck = validateEntryName(newFileName);
+			if (!nameCheck.ok) {
+				console.log(`Error renaming file: ${nameCheck.error}`);
+				return false;
+			}
+
 			const resolved = this.resolveProjectFilePath(pd, relativePath);
 			if (!resolved.ok) {
 				console.log(`Error renaming file: ${resolved.error}`);
@@ -191,9 +187,15 @@ export class ProjectFileManager {
 				return false;
 			}
 
+			const projectPath = this.fileSystemService.getProjectPath(pd);
 			const directory = path.dirname(resolved.fullPath);
 			const extension = path.extname(resolved.fullPath);
-			const newCompletePath = path.join(directory, newFileName + extension);
+			const newCompletePath = path.join(directory, nameCheck.trimmed + extension);
+
+			if (!isPathInsideRoot(projectPath, newCompletePath, { allowSame: false, followSymlinks: true })) {
+				console.log('Error renaming file: Path escapes project directory');
+				return false;
+			}
 
 			if (this.fileSystemService.exists(newCompletePath)) {
 				console.log(`File already exists: ${newCompletePath}`);
@@ -229,14 +231,15 @@ export class ProjectFileManager {
 				};
 			}
 
-			const trimmedName = newFileName.trim();
-			if (!trimmedName || !checkInvalidChars(trimmedName)) {
+			const nameCheck = validateEntryName(newFileName);
+			if (!nameCheck.ok) {
 				return {
 					success: false,
-					error: 'Invalid file name',
+					error: nameCheck.error,
 					errorCode: 'INVALID_NAME',
 				};
 			}
+			const trimmedName = nameCheck.trimmed;
 
 			const sourceExt = path.extname(sourceAbsolutePath);
 			const finalFileName =
@@ -244,7 +247,7 @@ export class ProjectFileManager {
 					? trimmedName + sourceExt
 					: trimmedName;
 
-			const normalizedDestFolder = this.normalizePath(destFolderRelativePath);
+			const normalizedDestFolder = normalizeSlashes(destFolderRelativePath);
 			const destRelativePath = path.posix.join(normalizedDestFolder, finalFileName);
 			const resolved = this.resolveProjectFilePath(pd, destRelativePath);
 			if (!resolved.ok) {
@@ -287,9 +290,26 @@ export class ProjectFileManager {
 		pd: ProjectData
 	): { success: boolean; error?: string } {
 		try {
+			const nameCheck = validateEntryName(newFolderName);
+			if (!nameCheck.ok) {
+				return { success: false, error: nameCheck.error };
+			}
+
 			const projectPath = this.fileSystemService.getProjectPath(pd);
-			const newFolderPath = path.join(projectPath, folderNode.path, newFolderName);
-			return this.fileSystemService.createFolder(newFolderPath);
+			const parentResolved = resolveContainedPath(projectPath, folderNode.path, {
+				allowRoot: true,
+			});
+			if (!parentResolved.ok) {
+				return { success: false, error: parentResolved.error };
+			}
+
+			const targetRel = path.posix.join(parentResolved.normalizedRelative, nameCheck.trimmed);
+			const targetResolved = resolveContainedPath(projectPath, targetRel, { allowRoot: false });
+			if (!targetResolved.ok) {
+				return { success: false, error: targetResolved.error };
+			}
+
+			return this.fileSystemService.createFolder(targetResolved.fullPath);
 		} catch (error) {
 			return { success: false, error: String(error) };
 		}
@@ -308,8 +328,12 @@ export class ProjectFileManager {
 	public getFilesInFolder(pd: ProjectData, folder: FolderNode): string[] {
 		try {
 			const projectPath = this.fileSystemService.getProjectPath(pd);
-			const fullFolderPath = path.join(projectPath, folder.path);
-			return this.fileSystemService.readFilesInFolder(fullFolderPath);
+			const resolved = resolveContainedPath(projectPath, folder.path, { allowRoot: true });
+			if (!resolved.ok) {
+				log(resolved.error + ' (fail while reading files in folder)');
+				return [];
+			}
+			return this.fileSystemService.readFilesInFolder(resolved.fullPath);
 		} catch (error) {
 			log(error + ' (fail while reading files in folder)');
 			return [];
@@ -330,10 +354,10 @@ export class ProjectFileManager {
 					return { success: false, error: 'Path is outside project directory' };
 				}
 
-				return { success: true, path: this.normalizePath(rel) };
+				return { success: true, path: normalizeSlashes(rel) };
 			}
 
-			const normalized = this.normalizePath(absolutePath);
+			const normalized = normalizeSlashes(absolutePath);
 			const marker = 'resources/';
 			const idx = normalized.indexOf(marker);
 			if (idx === -1) {

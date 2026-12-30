@@ -5,6 +5,7 @@ import { BrowserWindow } from 'electron';
 import { ProjectData } from '../../global/types/projectData';
 import { EngineLog, LogLevel } from '../../global/types/engineLog';
 import { FileSystemService } from './FileSystemService';
+import { resolveContainedPath } from './pathSecurity';
 
 export class EngineProcessManager {
 	private engineProcess: ReturnType<typeof spawn> | null = null;
@@ -12,7 +13,7 @@ export class EngineProcessManager {
 
 	constructor(private readonly fileSystemService: FileSystemService = new FileSystemService()) {}
 
-	public setMainWindow(window: BrowserWindow): void {
+	public setMainWindow(window: BrowserWindow | null): void {
 		this.mainWindow = window;
 	}
 
@@ -23,6 +24,13 @@ export class EngineProcessManager {
 	private notifyMainWindow<T>(channel: string, data: T): void {
 		if (!this.mainWindow) {
 			console.warn('Main window not set, cannot send notification');
+			return;
+		}
+		if (
+			(typeof this.mainWindow.isDestroyed === 'function' && this.mainWindow.isDestroyed()) ||
+			(typeof this.mainWindow.webContents?.isDestroyed === 'function' &&
+				this.mainWindow.webContents.isDestroyed())
+		) {
 			return;
 		}
 		this.mainWindow.webContents.send(channel, data);
@@ -137,6 +145,10 @@ export class EngineProcessManager {
 
 			const args: string[] = [];
 			if (mapPath) {
+				const resolvedMap = resolveContainedPath(projectPath, mapPath, { allowRoot: false });
+				if (!resolvedMap.ok) {
+					return { success: false, error: resolvedMap.error };
+				}
 				args.push(mapPath);
 			}
 

@@ -8,7 +8,8 @@ import { EngineBuildManager } from '../managers/EngineBuildManager';
 export function setupEngineHandlers(
 	engineConfigManager: EngineConfigManager,
 	engineProcessManager: EngineProcessManager,
-	engineBuildManager?: EngineBuildManager
+	engineBuildManager?: EngineBuildManager,
+	onProjectAccess?: (pd: ProjectData) => void
 ): void {
 	const buildManager =
 		engineBuildManager ?? new EngineBuildManager(undefined, engineProcessManager);
@@ -42,7 +43,11 @@ export function setupEngineHandlers(
 
 	ipcMain.handle('config:getEngineConfig', async (_event, pd: ProjectData) => {
 		try {
-			return engineConfigManager.getEngineConfig(pd);
+			const result = engineConfigManager.getEngineConfig(pd);
+			if (result.success) {
+				onProjectAccess?.(pd);
+			}
+			return result;
 		} catch (error) {
 			return { success: false, error: String(error) };
 		}

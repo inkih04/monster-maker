@@ -6,7 +6,8 @@ import { ProjectWatcherManager } from '../managers/ProjectWatcherManager';
 
 export function setupFileHandlers(
 	fileManager: ProjectFileManager,
-	watcherManager: ProjectWatcherManager
+	watcherManager: ProjectWatcherManager,
+	onProjectAccess?: (pd: ProjectData) => void
 ): void {
 	ipcMain.handle('config:deleteFile', async (_event, relativePath: string, pd: ProjectData) => {
 		try {
@@ -40,6 +41,7 @@ export function setupFileHandlers(
 	ipcMain.handle('config:getDirectoryStructure', async (_event, pd: ProjectData) => {
 		try {
 			const structure = fileManager.getDirectoryStructure(pd);
+			onProjectAccess?.(pd);
 			return { success: true, structure };
 		} catch (error) {
 			return { success: false, error: String(error), structure: [] };
@@ -48,6 +50,7 @@ export function setupFileHandlers(
 
 	ipcMain.handle('config:startWatching', async (_event, pd: ProjectData) => {
 		try {
+			onProjectAccess?.(pd);
 			watcherManager.startWatching(pd);
 			return { success: true };
 		} catch (error) {

@@ -661,12 +661,31 @@ describe('Electron Backend IPC Contract Tests (all 39 channels)', () => {
 			expect(fs.readFileSync(m2, 'utf-8')).toBe('{"map":2}');
 		});
 
-		it('splits tilesets when oversized and leaves small ones unchanged', async () => {
-			const tilesetDir = path.join(tempRoot, 'tileset');
-			fs.mkdirSync(tilesetDir, { recursive: true });
+		it('splits tilesets when oversized, leaves small ones unchanged, and rejects out-of-project paths', async () => {
+			const pd = createValidProject(projectsRoot, 'TilesetProj');
+			const tilesetDir = path.join(projectsRoot, pd.name, 'resources', 'maps', 'tilesets');
 			const imagePath = path.join(tilesetDir, 'big.png');
 			const configPath = path.join(tilesetDir, 'big.json');
 			const baseConfig: TileSetConfig = { tileSizeX: 16, tileSizeY: 16 };
+
+			// Without an active project, splitTileset must refuse
+			expect(await invoke('config:splitTileset', imagePath, configPath, baseConfig, 128)).toEqual({
+				success: false,
+				error: 'No active project directory',
+			});
+
+			// Open project so active project root is set
+			expect(await invoke('config:open', pd)).toEqual({ success: true });
+
+			// Reject paths outside the active project root
+			const outsideImage = path.join(tempRoot, 'outside.png');
+			const outsideConfig = path.join(tempRoot, 'outside.json');
+			expect(
+				await invoke('config:splitTileset', outsideImage, outsideConfig, baseConfig, 128)
+			).toEqual({
+				success: false,
+				error: 'Path escapes project directory',
+			});
 
 			mocks.jimpRead.mockResolvedValueOnce({ width: 64, height: 64 });
 			expect(await invoke('config:splitTileset', imagePath, configPath, baseConfig, 128)).toEqual({
@@ -761,6 +780,38 @@ describe('Electron Backend IPC Contract Tests (all 39 channels)', () => {
 				path: imgPath,
 			});
 			expect(fs.readFileSync(imgPath).toString('utf-8')).toBe('hello');
+		});
+
+		it('supports registering handlers without a window and re-attaching windows cleanly', async () => {
+			mocks.handlers.clear();
+			const { setupIpcHandlers, attachMainWindow } = await import('./index');
+			const managers = setupIpcHandlers();
+			const pd = createValidProject(projectsRoot, 'ReattachProj');
+
+			const send1 = vi.fn();
+			const send2 = vi.fn();
+			const win1 = { webContents: { send: send1 } } as unknown as BrowserWindow;
+			const win2 = { webContents: { send: send2 } } as unknown as BrowserWindow;
+
+			attachMainWindow(managers, win1);
+			expect(await invoke('config:startWatching', pd)).toEqual({ success: true });
+			watcherInstances[watcherInstances.length - 1].emit('addDir');
+			expect(send1).toHaveBeenCalledWith('directory-structure-changed', expect.any(Array));
+			expect(send2).not.toHaveBeenCalled();
+
+			send1.mockClear();
+			attachMainWindow(managers, win2);
+			watcherInstances[watcherInstances.length - 1].emit('unlinkDir');
+			expect(send1).not.toHaveBeenCalled();
+			expect(send2).toHaveBeenCalledWith('directory-structure-changed', expect.any(Array));
+
+			send2.mockClear();
+			const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+			attachMainWindow(managers, null);
+			watcherInstances[watcherInstances.length - 1].emit('addDir');
+			expect(send2).not.toHaveBeenCalled();
+			expect(warnSpy).toHaveBeenCalled();
+			warnSpy.mockRestore();
 		});
 	});
 });

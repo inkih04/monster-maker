@@ -54,22 +54,38 @@ export function createBackendManagers(): BackendManagers {
 	};
 }
 
-export function setupIpcHandlers(mainWindow: BrowserWindow): BackendManagers {
-	const managers = createBackendManagers();
-
+export function attachMainWindow(
+	managers: BackendManagers,
+	mainWindow: BrowserWindow | null
+): void {
 	managers.watcherManager.setMainWindow(mainWindow);
 	managers.engineProcessManager.setMainWindow(mainWindow);
 	managers.engineBuildManager.setMainWindow(mainWindow);
+}
+
+export function setupIpcHandlers(mainWindow?: BrowserWindow): BackendManagers {
+	const managers = createBackendManagers();
+
+	if (mainWindow) {
+		attachMainWindow(managers, mainWindow);
+	}
 
 	setupProjectConfigHandlers(managers.projectConfigManager);
-	setupFileHandlers(managers.fileManager, managers.watcherManager);
+	setupFileHandlers(managers.fileManager, managers.watcherManager, (pd) => {
+		managers.projectConfigManager.setActiveProject(pd);
+	});
 	setupDialogHandlers();
 	setupEngineHandlers(
 		managers.engineConfigManager,
 		managers.engineProcessManager,
-		managers.engineBuildManager
+		managers.engineBuildManager,
+		(pd) => {
+			managers.projectConfigManager.setActiveProject(pd);
+		}
 	);
-	setupMapHandlers(managers.mapManager, managers.atlasService);
+	setupMapHandlers(managers.mapManager, managers.atlasService, () =>
+		managers.projectConfigManager.getAllowedProjectRoots()
+	);
 
 	return managers;
 }

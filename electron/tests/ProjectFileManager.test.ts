@@ -206,4 +206,66 @@ describe('ProjectFileManager', () => {
 			errorCode: 'INVALID_NAME',
 		});
 	});
+
+	it('blocks traversal, essential-folder bypasses, invalid rename targets, and symlink escapes', () => {
+		const outsideDir = path.join(tempDir, 'Outside');
+		fs.mkdirSync(outsideDir, { recursive: true });
+		const outsideFile = path.join(outsideDir, 'secret.txt');
+		fs.writeFileSync(outsideFile, 'secret');
+
+		// deleteFolder blocks traversal outside project and .. bypass to essential folder
+		expect(manager.deleteFolder({ name: 'Outside', path: '../Outside' }, pd)).toEqual({
+			success: false,
+			error: 'Path escapes project directory',
+		});
+		expect(fs.existsSync(outsideDir)).toBe(true);
+
+		expect(
+			manager.deleteFolder({ name: 'bypass', path: 'resources/temp/../maps' }, pd)
+		).toMatchObject({
+			success: false,
+			errorCode: 'ESSENTIAL_FOLDER',
+		});
+		expect(fs.existsSync(path.join(projectDir, 'resources', 'maps'))).toBe(true);
+
+		// createFolder blocks invalid names and escaping parent path
+		expect(manager.createFolder({ name: 'resources', path: 'resources' }, '../escape', pd)).toEqual(
+			{
+				success: false,
+				error: 'Invalid file name',
+			}
+		);
+		expect(manager.createFolder({ name: 'resources', path: 'resources' }, 'a/b', pd)).toEqual({
+			success: false,
+			error: 'Invalid file name',
+		});
+		expect(manager.createFolder({ name: 'bad', path: '../Outside' }, 'injected', pd)).toEqual({
+			success: false,
+			error: 'Path escapes project directory',
+		});
+
+		// getFilesInFolder returns empty for escaping folder paths
+		expect(manager.getFilesInFolder(pd, { name: 'Outside', path: '../Outside' })).toEqual([]);
+
+		// renameFile rejects traversal or invalid names
+		manager.saveFile('resources/scripts/valid.lua', 'return 1', pd);
+		expect(manager.renameFile('resources/scripts/valid.lua', '../escape', pd)).toBe(false);
+		expect(manager.renameFile('resources/scripts/valid.lua', 'sub/escape', pd)).toBe(false);
+		expect(manager.renameFile('resources/scripts/valid.lua', '..', pd)).toBe(false);
+		expect(manager.renameFile('resources/scripts/valid.lua', 'bad\0name', pd)).toBe(false);
+
+		// Symlink inside project pointing outside is blocked for get/save/delete
+		const linkPath = path.join(projectDir, 'resources', 'scripts', 'link.txt');
+		fs.symlinkSync(outsideFile, linkPath);
+		expect(manager.getFile('resources/scripts/link.txt', pd)).toEqual({
+			success: false,
+			error: 'Path escapes project directory',
+		});
+		expect(manager.saveFile('resources/scripts/link.txt', 'overwrite', pd)).toEqual({
+			success: false,
+			error: 'Path escapes project directory',
+		});
+		expect(manager.deleteFile('resources/scripts/link.txt', pd)).toBe(false);
+		expect(fs.readFileSync(outsideFile, 'utf-8')).toBe('secret');
+	});
 });
