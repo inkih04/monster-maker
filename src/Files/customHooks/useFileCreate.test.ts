@@ -47,10 +47,12 @@ describe('useFileCreate', () => {
 		(useFolderStore as any).mockImplementation((selector: any) =>
 			selector({ selectedFolder: { name: 'scripts', path: 'resources/scripts' } })
 		);
-		(useEngineConfigStore as any).mockReturnValue({
-			tags: { existing: 'resources/scripts/existing.lua' },
-			saveTags: mockSaveTags,
-		});
+		(useEngineConfigStore as any).mockImplementation((selector: any) =>
+			selector({
+				tags: { existing: 'resources/scripts/existing.lua' },
+				saveTags: mockSaveTags,
+			})
+		);
 		mockSaveFile.mockResolvedValue({ success: true });
 	});
 

@@ -7,7 +7,8 @@ export function useFolderTree() {
 	const [folderStructure, setFolderStructure] = useState<FolderNode[]>([]);
 	const [isLoading, setIsLoading] = useState(true);
 	const currentProject = useProjectStore((state) => state.currentProject);
-	const { setSelectedFolder, selectedFolder } = useFolderStore();
+	const selectedFolder = useFolderStore((state) => state.selectedFolder);
+	const setSelectedFolder = useFolderStore((state) => state.setSelectedFolder);
 
 	useEffect(() => {
 		const loadStructure = async () => {

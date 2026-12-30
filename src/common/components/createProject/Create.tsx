@@ -13,7 +13,7 @@ interface CreateProps {
 }
 
 function Create({ open, onOpenChange }: Readonly<CreateProps>) {
-	const { addProject } = useProjectStore();
+	const addProject = useProjectStore((state) => state.addProject);
 	const [hasError, setHasError] = useState(false);
 	const { t } = useTranslation();
 

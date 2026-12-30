@@ -604,7 +604,7 @@ export const useMapStore = create<MapStore>()(
 				paintedTiles: state.paintedTiles,
 			}),
 			equality: (pastState, currentState) =>
-				JSON.stringify(pastState) === JSON.stringify(currentState),
+				pastState.map === currentState.map && pastState.paintedTiles === currentState.paintedTiles,
 		}
 	)
 );

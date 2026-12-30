@@ -14,8 +14,8 @@ export default withMermaid(
 				'link',
 				{
 					rel: 'icon',
-					type: 'image/svg+xml',
-					href: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="%233b82f6" stroke="%23111827" stroke-width="6"/><path d="M4 50h92" stroke="%23111827" stroke-width="6"/><circle cx="50" cy="50" r="14" fill="%23fff" stroke="%23111827" stroke-width="6"/></svg>',
+					type: 'image/png',
+					href: '/monster-maker/favicon.png',
 				},
 			],
 		],

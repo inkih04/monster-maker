@@ -122,4 +122,66 @@ describe('useCanvasMouse', () => {
 		expect(mockSetIsToolActive).toHaveBeenCalledWith(false);
 		expect(mockSetPreviewPosition).toHaveBeenCalledWith(null);
 	});
+
+	it('deduplicates repeated mouse moves within the same tile and resets on mouse leave', () => {
+		const { result } = renderHook(() => useCanvasMouse({ ...defaultProps, isToolActive: true }));
+
+		// Tile size 16 * zoom 2 = 32px; rect.left = 10, rect.top = 20
+		// clientX 42..73 -> tile x = 1; clientY 52..83 -> tile y = 1
+		act(() => {
+			result.current.handleMouseMove(createMockMouseEvent(42, 52));
+			result.current.handleMouseMove(createMockMouseEvent(50, 60));
+			result.current.handleMouseMove(createMockMouseEvent(73, 83));
+		});
+
+		expect(mockSetPreviewPosition).toHaveBeenCalledTimes(1);
+		expect(mockSetPreviewPosition).toHaveBeenCalledWith({ x: 1, y: 1 });
+		expect(mockOnTileDrag).toHaveBeenCalledTimes(1);
+		expect(mockOnTileDrag).toHaveBeenCalledWith(1, 1, { ctrl: false, shift: false });
+
+		// Moving to tile (2, 1) triggers again
+		act(() => {
+			result.current.handleMouseMove(createMockMouseEvent(74, 52));
+		});
+		expect(mockSetPreviewPosition).toHaveBeenCalledTimes(2);
+		expect(mockSetPreviewPosition).toHaveBeenLastCalledWith({ x: 2, y: 1 });
+		expect(mockOnTileDrag).toHaveBeenCalledTimes(2);
+
+		// Mouse leave resets lastTileRef so re-entering (2, 1) fires again
+		act(() => {
+			result.current.handleMouseLeave();
+			result.current.handleMouseMove(createMockMouseEvent(74, 52));
+		});
+		expect(mockSetPreviewPosition).toHaveBeenLastCalledWith({ x: 2, y: 1 });
+		expect(mockSetPreviewPosition).toHaveBeenCalledTimes(4); // (1,1), (2,1), null, (2,1)
+	});
+
+	it('calls onStrokeStart on mouse down and onStrokeEnd once on mouse up or leave', () => {
+		const mockOnStrokeStart = vi.fn();
+		const mockOnStrokeEnd = vi.fn();
+		const { result } = renderHook(() =>
+			useCanvasMouse({
+				...defaultProps,
+				onStrokeStart: mockOnStrokeStart,
+				onStrokeEnd: mockOnStrokeEnd,
+			})
+		);
+
+		act(() => {
+			result.current.handleMouseDown(createMockMouseEvent(42, 52));
+		});
+		expect(mockOnStrokeStart).toHaveBeenCalledTimes(1);
+		expect(mockOnStrokeEnd).not.toHaveBeenCalled();
+
+		// Order: onTileClick runs BEFORE onStrokeStart so zundo snapshots pre-stroke state
+		expect(mockOnTileClick.mock.invocationCallOrder[0]).toBeLessThan(
+			mockOnStrokeStart.mock.invocationCallOrder[0]
+		);
+
+		act(() => {
+			result.current.handleMouseUp();
+			result.current.handleMouseLeave();
+		});
+		expect(mockOnStrokeEnd).toHaveBeenCalledTimes(1);
+	});
 });

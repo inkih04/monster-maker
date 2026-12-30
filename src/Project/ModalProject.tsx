@@ -17,11 +17,14 @@ function ModalProject() {
 	const [showNewProject, setShowNewProject] = useState(false);
 	const [showOpenProject, setShowOpenProject] = useState(false);
 	const [searchValue, setSearchValue] = useState('');
-	const { isModalOpen, setIsModalOpen, setCurrentProject, removeProject } = useProjectStore();
+	const isModalOpen = useProjectStore((state) => state.isModalOpen);
+	const setIsModalOpen = useProjectStore((state) => state.setIsModalOpen);
+	const setCurrentProject = useProjectStore((state) => state.setCurrentProject);
+	const removeProject = useProjectStore((state) => state.removeProject);
+	const projects = useProjectStore((state) => state.projects);
+	const loadProjects = useProjectStore((state) => state.loadProjects);
 	const loadEngineConfig = useEngineConfigStore((get) => get.loadEngineConfig);
 	const [projectToDelete, setProjectToDelete] = useState<ProjectData | null>(null);
-
-	const { projects, loadProjects } = useProjectStore();
 
 	useEffect(() => {
 		loadProjects();

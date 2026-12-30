@@ -41,12 +41,13 @@ describe('useTagEntries', () => {
 			selector({ selectedFolder: mockFolder })
 		);
 
-		(useEngineConfigStore as any).mockReturnValue({
+		const storeState = {
 			tags: { player: '/path/to/player.png' },
 			isLoading: false,
 			loadEngineConfig: mockLoadEngineConfig,
 			saveTags: mockSaveTags,
-		});
+		};
+		(useEngineConfigStore as any).mockImplementation((selector: any) => selector(storeState));
 
 		vi.stubGlobal('crypto', {
 			randomUUID: () => Math.random().toString(36).substring(7),
@@ -71,12 +72,13 @@ describe('useTagEntries', () => {
 	});
 
 	it('should initialize with an empty entry if tags are empty', () => {
-		(useEngineConfigStore as any).mockReturnValue({
+		const emptyState = {
 			tags: {},
 			isLoading: false,
 			loadEngineConfig: mockLoadEngineConfig,
 			saveTags: mockSaveTags,
-		});
+		};
+		(useEngineConfigStore as any).mockImplementation((selector: any) => selector(emptyState));
 
 		const { result } = renderHook(() => useTagEntries());
 		

@@ -25,6 +25,7 @@ export function useGridCanvas({
 }: UseGridCanvasProps) {
 	const canvasRef = useRef<HTMLCanvasElement>(null);
 	const containerRef = useRef<HTMLDivElement>(null);
+	const renderRef = useRef<() => void>(() => {});
 
 	useEffect(() => {
 		const canvas = canvasRef.current;
@@ -35,11 +36,15 @@ export function useGridCanvas({
 		if (!ctx) return;
 
 		const renderCanvas = () => {
-			const containerWidth = container.clientWidth;
-			const containerHeight = container.clientHeight;
+			const targetWidth = Math.max(container.clientWidth, minWidth);
+			const targetHeight = Math.max(container.clientHeight, minHeight);
 
-			canvas.width = Math.max(containerWidth, minWidth);
-			canvas.height = Math.max(containerHeight, minHeight);
+			if (canvas.width !== targetWidth) {
+				canvas.width = targetWidth;
+			}
+			if (canvas.height !== targetHeight) {
+				canvas.height = targetHeight;
+			}
 
 			ctx.clearRect(0, 0, canvas.width, canvas.height);
 			drawBackground?.(ctx);
@@ -78,17 +83,8 @@ export function useGridCanvas({
 			}
 		};
 
+		renderRef.current = renderCanvas;
 		renderCanvas();
-
-		const resizeObserver = new ResizeObserver(() => {
-			renderCanvas();
-		});
-
-		resizeObserver.observe(container);
-
-		return () => {
-			resizeObserver.disconnect();
-		};
 	}, [
 		zoom,
 		tileSize,
@@ -99,6 +95,21 @@ export function useGridCanvas({
 		redrawTrigger,
 		hideGridAndSelection,
 	]);
+
+	useEffect(() => {
+		const container = containerRef.current;
+		if (!container) return;
+
+		const resizeObserver = new ResizeObserver(() => {
+			renderRef.current();
+		});
+
+		resizeObserver.observe(container);
+
+		return () => {
+			resizeObserver.disconnect();
+		};
+	}, []);
 
 	return { canvasRef, containerRef };
 }

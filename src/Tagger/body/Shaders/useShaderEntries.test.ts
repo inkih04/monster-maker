@@ -30,12 +30,13 @@ describe('useShaderEntries', () => {
 			selector({ currentProject: mockProject })
 		);
 
-		(useEngineConfigStore as any).mockReturnValue({
+		const storeState = {
 			shaders: { water: 1, lava: 2 },
 			isLoading: false,
 			loadEngineConfig: mockLoadEngineConfig,
 			saveShaders: mockSaveShaders,
-		});
+		};
+		(useEngineConfigStore as any).mockImplementation((selector: any) => selector(storeState));
 	});
 
 	afterEach(() => {
@@ -134,12 +135,13 @@ describe('useShaderEntries', () => {
 
 		expect(result.current.entries).toHaveLength(2);
 
-		(useEngineConfigStore as any).mockReturnValue({
+		const updatedState = {
 			shaders: { wind: 3 },
 			isLoading: false,
 			loadEngineConfig: mockLoadEngineConfig,
 			saveShaders: mockSaveShaders,
-		});
+		};
+		(useEngineConfigStore as any).mockImplementation((selector: any) => selector(updatedState));
 
 		rerender();
 

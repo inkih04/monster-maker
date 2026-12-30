@@ -53,7 +53,11 @@ function dataToGameConfig(data: GameConfigData): GameConfig {
 function TaggerGameConfigBody() {
 	const { t } = useTranslation();
 	const currentProject = useProjectStore((s) => s.currentProject);
-	const { gameConfig, tags, isLoading, loadEngineConfig, saveGameConfig } = useEngineConfigStore();
+	const gameConfig = useEngineConfigStore((s) => s.gameConfig);
+	const tags = useEngineConfigStore((s) => s.tags);
+	const isLoading = useEngineConfigStore((s) => s.isLoading);
+	const loadEngineConfig = useEngineConfigStore((s) => s.loadEngineConfig);
+	const saveGameConfig = useEngineConfigStore((s) => s.saveGameConfig);
 	const [data, setData] = useState<GameConfigData>(() => gameConfigToData(gameConfig));
 	const skipNextSync = useRef(false);
 	const { handleDragOver, handleDragLeave, handleDrop, getDragClass } = useGameConfigDrag();

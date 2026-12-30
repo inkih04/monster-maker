@@ -1,3 +1,4 @@
+import { useShallow } from 'zustand/react/shallow';
 import { useMapStore } from '../Map/MapGState';
 import { ComponentType } from '../domain/ecs/componentMap';
 
@@ -38,13 +39,15 @@ const RENDER_ORDER: ComponentType[] = [
 function Entity() {
 	const selectedEntityIds = useMapStore((state) => state.selectedEntityIds);
 	const setIsDirty = useMapStore((state) => state.setIsDirty);
-	const map = useMapStore((state) => state.map);
+	const selectedEntities = useMapStore(
+		useShallow((state) =>
+			state.selectedEntityIds
+				.map((id) => state.map?.entities[id])
+				.filter((e): e is NonNullable<typeof e> => e != null)
+		)
+	);
 	const updateEntity = useMapStore((state) => state.updateEntity);
 	const { t } = useTranslation();
-
-	const selectedEntities = selectedEntityIds
-		.map((id) => map?.entities[id])
-		.filter((e): e is NonNullable<typeof e> => e != null);
 
 	const isSingleSelection = selectedEntities.length === 1;
 	const isMultiSelection = selectedEntities.length > 1;

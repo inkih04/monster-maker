@@ -32,7 +32,10 @@ function entriesToTags(entries: TagEntry[]): Record<string, string> {
 
 export function useTagEntries() {
 	const currentProject = useProjectStore((s) => s.currentProject);
-	const { tags, isLoading, loadEngineConfig, saveTags } = useEngineConfigStore();
+	const tags = useEngineConfigStore((s) => s.tags);
+	const isLoading = useEngineConfigStore((s) => s.isLoading);
+	const loadEngineConfig = useEngineConfigStore((s) => s.loadEngineConfig);
+	const saveTags = useEngineConfigStore((s) => s.saveTags);
 	const selectedFolder = useFolderStore((state) => state.selectedFolder);
 	const [entries, setEntries] = useState<TagEntry[]>(() => tagsToEntries(tags));
 	const [dragOverId, setDragOverId] = useState<string | null>(null);
