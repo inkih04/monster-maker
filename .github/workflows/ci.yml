@@ -42,6 +42,9 @@ jobs:
           restore-keys: |
             vcpkg-${{ runner.os }}-
 
+      - name: Ensure vcpkg binary cache directory exists
+        run: mkdir -p "$VCPKG_DEFAULT_BINARY_CACHE"
+
       - name: Install System Dependencies (Linux)
         run: |
           sudo apt-get update
