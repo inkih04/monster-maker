@@ -9,7 +9,8 @@ import { useEngineConfigStore } from '../Tagger/useEngineConfigStore';
 export function useLocalizationTable() {
 	const { t } = useTranslation();
 	const pd = useProjectStore((s) => s.currentProject);
-	const { tags, saveTags } = useEngineConfigStore();
+	const tags = useEngineConfigStore((s) => s.tags);
+	const saveTags = useEngineConfigStore((s) => s.saveTags);
 
 	const {
 		data,

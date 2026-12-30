@@ -1,12 +1,14 @@
 import {
 	app,
 	BrowserWindow,
+	dialog,
 	Menu,
 	MenuItemConstructorOptions,
 	net,
 	protocol,
 	ipcMain,
 	session,
+	shell,
 } from 'electron';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
@@ -15,8 +17,17 @@ import { attachMainWindow, setupIpcHandlers, type BackendManagers } from './ipc'
 import defaultMenu from 'electron-default-menu';
 import { setupContextMenuHandlers } from './ipc/contextMenuHandlers';
 import { isEngineSourceAvailable } from './managers/EngineBuildManager';
+import { formatEnvironmentReport, runEnvironmentDoctor } from './managers/EnvironmentDoctor';
 import { createProjectFileProtocolHandler } from './managers/pathSecurity';
+import { WindowStateManager } from './managers/WindowStateManager';
 import mainI18n from './mainI18n';
+
+const DOCS_BASE_URL = 'https://inkih04.github.io/monster-maker/';
+const LUA_API_DOCS_URL = 'https://inkih04.github.io/monster-maker/api/globals-and-world';
+const DOCS_ALLOWED_ORIGIN = 'https://inkih04.github.io';
+const DOCS_ALLOWED_PATH_PREFIX = '/monster-maker';
+const MIN_WINDOW_WIDTH = 1400;
+const MIN_WINDOW_HEIGHT = 800;
 
 const require = createRequire(import.meta.url);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -33,6 +44,42 @@ process.env.VITE_PUBLIC = VITE_DEV_SERVER_URL
 
 let win: BrowserWindow | null = null;
 let backendManagers: BackendManagers | null = null;
+let windowStateManager: WindowStateManager | null = null;
+
+function openExternalDocs(url: string): void {
+	try {
+		const parsed = new URL(url);
+		if (
+			parsed.protocol !== 'https:' ||
+			parsed.origin !== DOCS_ALLOWED_ORIGIN ||
+			!parsed.pathname.startsWith(DOCS_ALLOWED_PATH_PREFIX)
+		) {
+			console.warn(`Blocked external docs URL: ${url}`);
+			return;
+		}
+		void shell.openExternal(parsed.toString());
+	} catch {
+		console.warn(`Invalid external docs URL: ${url}`);
+	}
+}
+
+function showEnvironmentDoctorDialog(): void {
+	const report = runEnvironmentDoctor();
+	const options = {
+		type: (report.ok ? 'info' : 'warning') as 'info' | 'warning',
+		title: mainI18n.t('menu.environmentCheckTitle'),
+		message: report.ok
+			? mainI18n.t('menu.environmentCheckOk')
+			: mainI18n.t('menu.environmentCheckMissing'),
+		detail: formatEnvironmentReport(report),
+		buttons: ['OK'],
+	};
+	if (win && !win.isDestroyed()) {
+		void dialog.showMessageBox(win, options);
+	} else {
+		void dialog.showMessageBox(options);
+	}
+}
 
 function sendToMainWindow(channel: string, ...args: unknown[]): void {
 	if (!win || win.isDestroyed() || win.webContents.isDestroyed()) {
@@ -97,6 +144,11 @@ function buildAppMenu() {
 					label: t('menu.compileEngine'),
 					type: 'normal',
 					click: () => sendToMainWindow('compile-engine-request'),
+				},
+				{
+					label: t('menu.environmentCheck'),
+					type: 'normal',
+					click: () => showEnvironmentDoctorDialog(),
 				},
 			],
 		});
@@ -212,15 +264,63 @@ function buildAppMenu() {
 		],
 	});
 
+	const helpSubmenu: MenuItemConstructorOptions[] = [
+		{
+			label: t('menu.documentation'),
+			type: 'normal',
+			click: () => openExternalDocs(DOCS_BASE_URL),
+		},
+		{
+			label: t('menu.luaApiDocs'),
+			type: 'normal',
+			click: () => openExternalDocs(LUA_API_DOCS_URL),
+		},
+	];
+	if (isEngineSourceAvailable()) {
+		helpSubmenu.push(
+			{ type: 'separator' },
+			{
+				label: t('menu.environmentCheck'),
+				type: 'normal',
+				click: () => showEnvironmentDoctorDialog(),
+			}
+		);
+	}
+	const helpMenuItem: MenuItemConstructorOptions = {
+		label: t('menu.help'),
+		submenu: helpSubmenu,
+	};
+	const helpMenuIndex = menu.findIndex(
+		(item) => item.label === 'Help' || item.role === 'help'
+	);
+	if (helpMenuIndex !== -1) {
+		menu[helpMenuIndex] = helpMenuItem;
+	} else {
+		menu.push(helpMenuItem);
+	}
+
 	return menu as MenuItemConstructorOptions[];
 }
 
 function createWindow() {
+	if (!windowStateManager) {
+		windowStateManager = new WindowStateManager({
+			minWidth: MIN_WINDOW_WIDTH,
+			minHeight: MIN_WINDOW_HEIGHT,
+		});
+	}
+	const savedState = windowStateManager.loadState();
+
 	win = new BrowserWindow({
 		icon: path.join(process.env.VITE_PUBLIC, 'electron-vite.svg'),
 		show: false,
-		minHeight: 800,
-		minWidth: 1400,
+		width: savedState.width,
+		height: savedState.height,
+		...(savedState.x !== undefined && savedState.y !== undefined
+			? { x: savedState.x, y: savedState.y }
+			: {}),
+		minHeight: MIN_WINDOW_HEIGHT,
+		minWidth: MIN_WINDOW_WIDTH,
 		webPreferences: {
 			preload: path.join(__dirname, 'preload.mjs'),
 			contextIsolation: true,
@@ -230,11 +330,16 @@ function createWindow() {
 		},
 	});
 
+	windowStateManager.track(win, savedState);
+
 	win.webContents.on('did-finish-load', () => {
 		sendToMainWindow('main-process-message', new Date().toLocaleString());
 	});
 
 	win.once('ready-to-show', () => {
+		if (savedState.isMaximized) {
+			win?.maximize();
+		}
 		if (VITE_DEV_SERVER_URL) {
 			win?.showInactive();
 		} else {

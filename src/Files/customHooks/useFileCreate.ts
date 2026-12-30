@@ -72,7 +72,8 @@ const FILE_DEFAULT_CONTENT: Record<CreatableFileType, (tilesize: number) => stri
 export function useFileCreate() {
 	const selectedFolder = useFolderStore((state) => state.selectedFolder);
 	const currentProject = useProjectStore((state) => state.currentProject);
-	const { tags, saveTags } = useEngineConfigStore();
+	const tags = useEngineConfigStore((s) => s.tags);
+	const saveTags = useEngineConfigStore((s) => s.saveTags);
 
 	const [creatingFileType, setCreatingFileType] = useState<CreatableFileType | null>(null);
 	const [newFileName, setNewFileName] = useState('');

@@ -258,6 +258,8 @@ function Map() {
 			if (activeTool === 'area-copy') return; 
 			if (activeTool === 'select' || !lockedLayers[activeLayer]) onTileDrag(x, y, modifiers);
 		},
+		onStrokeStart: () => useMapStore.temporal?.getState().pause(),
+		onStrokeEnd: () => useMapStore.temporal?.getState().resume(),
 	});
 
 	const handleZoomIn = () => {

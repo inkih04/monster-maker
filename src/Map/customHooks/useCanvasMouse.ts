@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useRef } from 'react';
 
 interface Position {
 	x: number;
@@ -18,6 +18,8 @@ interface UseCanvasMouseParams {
 	setPreviewPosition: (pos: Position | null) => void;
 	onTileClick: (x: number, y: number, modifiers?: TileModifiers) => void;
 	onTileDrag: (x: number, y: number, modifiers?: TileModifiers) => void;
+	onStrokeStart?: () => void;
+	onStrokeEnd?: () => void;
 }
 
 export function useCanvasMouse({
@@ -28,7 +30,12 @@ export function useCanvasMouse({
 	setPreviewPosition,
 	onTileClick,
 	onTileDrag,
+	onStrokeStart,
+	onStrokeEnd,
 }: UseCanvasMouseParams) {
+	const lastTileRef = useRef<Position | null>(null);
+	const isDraggingStrokeRef = useRef(false);
+
 	const getTileFromEvent = useCallback(
 		(e: React.MouseEvent<HTMLCanvasElement>) => {
 			const rect = e.currentTarget.getBoundingClientRect();
@@ -47,15 +54,22 @@ export function useCanvasMouse({
 	const handleMouseDown = useCallback(
 		(e: React.MouseEvent<HTMLCanvasElement>) => {
 			const { x, y } = getTileFromEvent(e);
+			lastTileRef.current = { x, y };
 			setIsToolActive(true);
 			onTileClick(x, y, getModifiers(e));
+			isDraggingStrokeRef.current = true;
+			onStrokeStart?.();
 		},
-		[getTileFromEvent, onTileClick, setIsToolActive]
+		[getTileFromEvent, onStrokeStart, onTileClick, setIsToolActive]
 	);
 
 	const handleMouseMove = useCallback(
 		(e: React.MouseEvent<HTMLCanvasElement>) => {
 			const { x, y } = getTileFromEvent(e);
+			if (lastTileRef.current && lastTileRef.current.x === x && lastTileRef.current.y === y) {
+				return;
+			}
+			lastTileRef.current = { x, y };
 			setPreviewPosition({ x, y });
 
 			if (isToolActive) {
@@ -67,12 +81,21 @@ export function useCanvasMouse({
 
 	const handleMouseUp = useCallback(() => {
 		setIsToolActive(false);
-	}, [setIsToolActive]);
+		if (isDraggingStrokeRef.current) {
+			isDraggingStrokeRef.current = false;
+			onStrokeEnd?.();
+		}
+	}, [onStrokeEnd, setIsToolActive]);
 
 	const handleMouseLeave = useCallback(() => {
+		lastTileRef.current = null;
 		setIsToolActive(false);
 		setPreviewPosition(null);
-	}, [setIsToolActive, setPreviewPosition]);
+		if (isDraggingStrokeRef.current) {
+			isDraggingStrokeRef.current = false;
+			onStrokeEnd?.();
+		}
+	}, [onStrokeEnd, setIsToolActive, setPreviewPosition]);
 
 	return {
 		handleMouseDown,

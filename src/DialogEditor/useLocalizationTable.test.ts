@@ -39,7 +39,9 @@ const mockEngineConfigStore = {
 };
 
 vi.mock('../Tagger/useEngineConfigStore', () => ({
-	useEngineConfigStore: () => mockEngineConfigStore,
+	useEngineConfigStore: vi.fn((selector) =>
+		selector ? selector(mockEngineConfigStore) : mockEngineConfigStore
+	),
 }));
 
 const mockPathUnion = vi.fn();

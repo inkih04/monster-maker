@@ -5,7 +5,10 @@ import { ShaderEntry, entriesToShaders, shadersToEntries } from './shaderEntryUt
 
 export function useShaderEntries() {
 	const currentProject = useProjectStore((s) => s.currentProject);
-	const { shaders, isLoading, loadEngineConfig, saveShaders } = useEngineConfigStore();
+	const shaders = useEngineConfigStore((s) => s.shaders);
+	const isLoading = useEngineConfigStore((s) => s.isLoading);
+	const loadEngineConfig = useEngineConfigStore((s) => s.loadEngineConfig);
+	const saveShaders = useEngineConfigStore((s) => s.saveShaders);
 	const [entries, setEntries] = useState<ShaderEntry[]>(() => shadersToEntries(shaders));
 	const skipNextSync = useRef(false);
 

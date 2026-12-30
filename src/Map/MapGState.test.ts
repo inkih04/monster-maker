@@ -216,4 +216,66 @@ describe('useMapStore', () => {
 		expect(parsed.entities).toHaveLength(1);
 		expect(parsed.entities[0].id).toBe('e1');
 	});
+
+	it('skips zundo snapshots for UI-only changes and groups paused drag strokes into one undo', () => {
+		const store = useMapStore.getState();
+		const temporal = useMapStore.temporal.getState();
+		expect(temporal.pastStates).toHaveLength(0);
+
+		// UI-only changes must not create undo entries
+		store.setZoom(2);
+		store.setActiveLayer('decoration');
+		store.setIsDirty(true);
+		expect(useMapStore.temporal.getState().pastStates).toHaveLength(0);
+
+		// First tile click records pre-stroke snapshot
+		store.paintTiles([
+			{
+				mapX: 1,
+				mapY: 1,
+				tilesetX: 0,
+				tilesetY: 0,
+				entityId: 'stroke_1',
+				layer: 'ground',
+				tileSize: 16,
+				spriteSheetPath: 'sheet.png',
+			},
+		]);
+		expect(useMapStore.temporal.getState().pastStates).toHaveLength(1);
+
+		// Subsequent drag paints while paused do not push extra snapshots
+		useMapStore.temporal.getState().pause();
+		store.paintTiles([
+			{
+				mapX: 2,
+				mapY: 1,
+				tilesetX: 0,
+				tilesetY: 0,
+				entityId: 'stroke_2',
+				layer: 'ground',
+				tileSize: 16,
+				spriteSheetPath: 'sheet.png',
+			},
+		]);
+		store.paintTiles([
+			{
+				mapX: 3,
+				mapY: 1,
+				tilesetX: 0,
+				tilesetY: 0,
+				entityId: 'stroke_3',
+				layer: 'ground',
+				tileSize: 16,
+				spriteSheetPath: 'sheet.png',
+			},
+		]);
+		useMapStore.temporal.getState().resume();
+
+		expect(useMapStore.getState().paintedTiles).toHaveLength(3);
+		expect(useMapStore.temporal.getState().pastStates).toHaveLength(1);
+
+		// Single undo reverts the entire drag stroke
+		useMapStore.temporal.getState().undo();
+		expect(useMapStore.getState().paintedTiles).toHaveLength(0);
+	});
 });

@@ -96,14 +96,16 @@ describe('ModalProject', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 
-		(useProjectStore as any).mockReturnValue({
-			isModalOpen: true,
-			setIsModalOpen: mockSetIsModalOpen,
-			setCurrentProject: mockSetCurrentProject,
-			removeProject: mockRemoveProject,
-			projects: mockProjects,
-			loadProjects: mockLoadProjects,
-		});
+		(useProjectStore as any).mockImplementation((selector: any) =>
+			selector({
+				isModalOpen: true,
+				setIsModalOpen: mockSetIsModalOpen,
+				setCurrentProject: mockSetCurrentProject,
+				removeProject: mockRemoveProject,
+				projects: mockProjects,
+				loadProjects: mockLoadProjects,
+			})
+		);
 
 		(useEngineConfigStore as any).mockImplementation((selector: any) =>
 			selector({
@@ -119,11 +121,13 @@ describe('ModalProject', () => {
 	});
 
 	it('should not render the dialog content when isModalOpen is false', () => {
-		(useProjectStore as any).mockReturnValue({
-			isModalOpen: false,
-			projects: [],
-			loadProjects: mockLoadProjects,
-		});
+		(useProjectStore as any).mockImplementation((selector: any) =>
+			selector({
+				isModalOpen: false,
+				projects: [],
+				loadProjects: mockLoadProjects,
+			})
+		);
 		render(<ModalProject />);
 		expect(screen.queryByTestId('dialog-root')).not.toBeInTheDocument();
 	});

@@ -13,7 +13,7 @@ interface OpenProjectProps {
 }
 
 function OpenProject({ open, onOpenChange }: Readonly<OpenProjectProps>) {
-	const { openProject } = useProjectStore();
+	const openProject = useProjectStore((state) => state.openProject);
 	const [hasError, setHasError] = useState(false);
 	const [isSubmittingLocal, setIsSubmittingLocal] = useState(false);
 	const { t } = useTranslation();

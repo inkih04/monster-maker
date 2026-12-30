@@ -44,6 +44,25 @@ export function isEngineSourceAvailable(customDir?: string): boolean {
 	return fs.existsSync(path.join(resolveEngineSourceDir(customDir), 'CMakeLists.txt'));
 }
 
+export function detectVcpkgToolchain(
+	env: NodeJS.ProcessEnv = process.env,
+	homeDir: string = os.homedir()
+): string | null {
+	const candidates: string[] = [];
+	if (env.VCPKG_ROOT) {
+		candidates.push(path.join(env.VCPKG_ROOT, 'scripts', 'buildsystems', 'vcpkg.cmake'));
+	}
+	candidates.push(path.join(homeDir, 'vcpkg', 'scripts', 'buildsystems', 'vcpkg.cmake'));
+	candidates.push('/opt/vcpkg/scripts/buildsystems/vcpkg.cmake');
+
+	for (const candidate of candidates) {
+		if (fs.existsSync(candidate)) {
+			return candidate;
+		}
+	}
+	return null;
+}
+
 export class EngineBuildManager {
 	private buildProcess: ReturnType<typeof spawn> | null = null;
 	private mainWindow: BrowserWindow | null = null;
@@ -200,19 +219,7 @@ export class EngineBuildManager {
 	}
 
 	private detectVcpkgToolchain(): string | null {
-		const candidates: string[] = [];
-		if (process.env.VCPKG_ROOT) {
-			candidates.push(path.join(process.env.VCPKG_ROOT, 'scripts', 'buildsystems', 'vcpkg.cmake'));
-		}
-		candidates.push(path.join(os.homedir(), 'vcpkg', 'scripts', 'buildsystems', 'vcpkg.cmake'));
-		candidates.push('/opt/vcpkg/scripts/buildsystems/vcpkg.cmake');
-
-		for (const candidate of candidates) {
-			if (fs.existsSync(candidate)) {
-				return candidate;
-			}
-		}
-		return null;
+		return detectVcpkgToolchain();
 	}
 
 	public formatDateSuffix(date: Date = new Date()): string {

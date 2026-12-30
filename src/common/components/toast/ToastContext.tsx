@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useCallback } from 'react';
+import React, { createContext, useContext, useState, useCallback, useMemo } from 'react';
 import * as Toast from '@radix-ui/react-toast';
 import './ToastContext.css';
 
@@ -31,8 +31,10 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 		[]
 	);
 
+	const contextValue = useMemo(() => ({ notify }), [notify]);
+
 	return (
-		<ToastContext.Provider value={{ notify }}>
+		<ToastContext.Provider value={contextValue}>
 			<Toast.Provider swipeDirection="right">
 				{children}
 
