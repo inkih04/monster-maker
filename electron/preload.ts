@@ -3,6 +3,18 @@ import { ProjectData } from '../global/types/projectData';
 import FolderNode from '../global/types/folderNode';
 import { EngineLog } from '../global/types/engineLog';
 
+function subscribe<Args extends unknown[]>(
+	channel: string,
+	callback: (...args: Args) => void
+): () => void {
+	const subscription = (_event: Electron.IpcRendererEvent, ...args: unknown[]) =>
+		callback(...(args as Args));
+	ipcRenderer.on(channel, subscription);
+	return () => {
+		ipcRenderer.removeListener(channel, subscription);
+	};
+}
+
 contextBridge.exposeInMainWorld('api', {
 	getProjects: () => ipcRenderer.invoke('config:getAll'),
 	addProject: (pd: ProjectData) => ipcRenderer.invoke('config:add', pd),
@@ -19,25 +31,14 @@ contextBridge.exposeInMainWorld('api', {
 
 	startWatchingDirectory: (pd: ProjectData) => ipcRenderer.invoke('config:startWatching', pd),
 	stopWatchingDirectory: () => ipcRenderer.invoke('config:stopWatching'),
-	onDirectoryStructureChanged: (callback: (structure: FolderNode[]) => void) => {
-		ipcRenderer.on('directory-structure-changed', (_event, structure) => callback(structure));
-		return () => ipcRenderer.removeAllListeners('directory-structure-changed');
-	},
+	onDirectoryStructureChanged: (callback: (structure: FolderNode[]) => void) =>
+		subscribe('directory-structure-changed', callback),
 	selectFile: (defaultPath?: string, filters?: { name: string; extensions: string[] }[]) =>
 		ipcRenderer.invoke('config:selectFile', defaultPath, filters),
-	onLanguageChange: (callback: (lng: string) => void) => {
-		ipcRenderer.on('change-language', (_event, lng: string) => callback(lng));
-		return () => ipcRenderer.removeAllListeners('change-language');
-	},
+	onLanguageChange: (callback: (lng: string) => void) => subscribe('change-language', callback),
 	exportMap: (mapData: string) => ipcRenderer.invoke('export-map', mapData),
-	onExportMapRequest: (callback: () => void) => {
-		ipcRenderer.on('export-map-request', callback);
-		return () => ipcRenderer.removeAllListeners('export-map-request');
-	},
-	onExportMapPNGRequest: (callback: () => void) => {
-		ipcRenderer.on('export-map-PNG-request', callback);
-		return () => ipcRenderer.removeAllListeners('export-map-PNG-request');
-	},
+	onExportMapRequest: (callback: () => void) => subscribe('export-map-request', callback),
+	onExportMapPNGRequest: (callback: () => void) => subscribe('export-map-PNG-request', callback),
 	saveImage: (base64Data: string) => ipcRenderer.invoke('save-image', base64Data),
 	getFilesInFolder: (pd: ProjectData, folder: FolderNode) =>
 		ipcRenderer.invoke('config:getFilesInFolder', pd, folder),
@@ -45,44 +46,20 @@ contextBridge.exposeInMainWorld('api', {
 	startWatchingFiles: (pd: ProjectData, folder: FolderNode) =>
 		ipcRenderer.invoke('config:startWatchingFiles', pd, folder),
 	stopWatchingFiles: () => ipcRenderer.invoke('config:stopWatchingFiles'),
-	onFilesChanged: (callback: (files: string[]) => void) => {
-		ipcRenderer.on('files-changed', (_event, files) => callback(files));
-		return () => ipcRenderer.removeAllListeners('files-changed');
-	},
+	onFilesChanged: (callback: (files: string[]) => void) => subscribe('files-changed', callback),
 	showFileContextMenu: (fileData: { name: string; path: string; type: string }) =>
 		ipcRenderer.send('show-file-context-menu', fileData),
 	showFileListContextMenu: () => ipcRenderer.send('show-filelist-context-menu'),
 	onCreateFileInline: (
 		callback: (fileType: 'map' | 'prefab' | 'script' | 'ui' | 'dialog' | 'data') => void
-	) => {
-		const subscription = (
-			_event: Electron.IpcRendererEvent,
-			fileType: 'map' | 'prefab' | 'script' | 'ui' | 'dialog' | 'data'
-		) => callback(fileType);
-		ipcRenderer.on('create-file-inline', subscription);
-		return () => ipcRenderer.removeListener('create-file-inline', subscription);
-	},
+	) => subscribe('create-file-inline', callback),
 	compressAllMaps: (pd: ProjectData) => ipcRenderer.invoke('config:compressAllMaps', pd),
 	decompressAllMaps: (pd: ProjectData) => ipcRenderer.invoke('config:decompressAllMaps', pd),
-	onCompressMapsRequest: (callback: () => void) => {
-		ipcRenderer.on('compress-maps-request', callback);
-		return () => ipcRenderer.removeAllListeners('compress-maps-request');
-	},
-	onDecompressMapsRequest: (callback: () => void) => {
-		ipcRenderer.on('decompress-maps-request', callback);
-		return () => ipcRenderer.removeAllListeners('decompress-maps-request');
-	},
+	onCompressMapsRequest: (callback: () => void) => subscribe('compress-maps-request', callback),
+	onDecompressMapsRequest: (callback: () => void) => subscribe('decompress-maps-request', callback),
 	onFileAction: (
 		callback: (action: string, fileData: { name: string; path: string; type: string }) => void
-	) => {
-		const subscription = (
-			_event: Electron.IpcRendererEvent,
-			action: string,
-			fileData: { name: string; path: string; type: string }
-		) => callback(action, fileData);
-		ipcRenderer.on('file-action', subscription);
-		return () => ipcRenderer.removeListener('file-action', subscription);
-	},
+	) => subscribe('file-action', callback),
 	deleteFile: (relativePath: string, pd: ProjectData) =>
 		ipcRenderer.invoke('config:deleteFile', relativePath, pd),
 	renameFile: (relativePath: string, newFileName: string, pd: ProjectData) =>
@@ -113,29 +90,14 @@ contextBridge.exposeInMainWorld('api', {
 
 	getLanguage: () => ipcRenderer.invoke('config:getLanguage'),
 
-	onCreateNewFile: (callback: (fileType: 'map' | 'prefab' | 'script' | 'ui' | 'data') => void) => {
-		const subscription = (
-			_event: Electron.IpcRendererEvent,
-			fileType: 'map' | 'prefab' | 'script' | 'ui' | 'data'
-		) => callback(fileType);
-		ipcRenderer.on('create-new-file', subscription);
-		return () => ipcRenderer.removeListener('create-new-file', subscription);
-	},
+	onCreateNewFile: (callback: (fileType: 'map' | 'prefab' | 'script' | 'ui' | 'data') => void) =>
+		subscribe('create-new-file', callback),
 
-	onAddNewFile: (callback: () => void) => {
-		ipcRenderer.on('add-new-file', callback);
-		return () => ipcRenderer.removeAllListeners('add-new-file');
-	},
+	onAddNewFile: (callback: () => void) => subscribe('add-new-file', callback),
 
-	onCloseProject: (callback: () => void) => {
-		ipcRenderer.on('close-project', callback);
-		return () => ipcRenderer.removeAllListeners('close-project');
-	},
+	onCloseProject: (callback: () => void) => subscribe('close-project', callback),
 
-	onSaveFile: (callback: () => void) => {
-		ipcRenderer.on('save-file', callback);
-		return () => ipcRenderer.removeAllListeners('save-file');
-	},
+	onSaveFile: (callback: () => void) => subscribe('save-file', callback),
 
 	runEngine: (pd: ProjectData, mapPath?: string) =>
 		ipcRenderer.invoke('config:runEngine', pd, mapPath),
@@ -144,10 +106,7 @@ contextBridge.exposeInMainWorld('api', {
 
 	compileEngine: (pd: ProjectData | null) => ipcRenderer.invoke('config:compileEngine', pd),
 
-	onCompileEngineRequest: (callback: () => void) => {
-		ipcRenderer.on('compile-engine-request', callback);
-		return () => ipcRenderer.removeAllListeners('compile-engine-request');
-	},
+	onCompileEngineRequest: (callback: () => void) => subscribe('compile-engine-request', callback),
 
 	onEngineBuildFinished: (
 		callback: (result: {
@@ -155,62 +114,22 @@ contextBridge.exposeInMainWorld('api', {
 			error?: string;
 			backups?: { engineExe?: string; project?: string };
 		}) => void
-	) => {
-		const subscription = (
-			_event: Electron.IpcRendererEvent,
-			result: {
-				success: boolean;
-				error?: string;
-				backups?: { engineExe?: string; project?: string };
-			}
-		) => callback(result);
-		ipcRenderer.on('engine-build-finished', subscription);
-		return () => ipcRenderer.removeListener('engine-build-finished', subscription);
-	},
+	) => subscribe('engine-build-finished', callback),
 
-	onEngineExit: (callback: () => void) => {
-		const subscription = (_event: Electron.IpcRendererEvent) => callback();
-		ipcRenderer.on('engine-exited', subscription);
-		return () => ipcRenderer.removeListener('engine-exited', subscription);
-	},
+	onEngineExit: (callback: () => void) => subscribe('engine-exited', callback),
 
-	onEngineLog: (callback: (engineLog: EngineLog) => void) => {
-		const subscription = (_event: Electron.IpcRendererEvent, engineLog: EngineLog) =>
-			callback(engineLog);
-		ipcRenderer.on('engine-log', subscription);
-		return () => ipcRenderer.removeListener('engine-log', subscription);
-	},
+	onEngineLog: (callback: (engineLog: EngineLog) => void) => subscribe('engine-log', callback),
 
-	onToggleCollisions: (callback: () => void) => {
-		ipcRenderer.on('toggle-collisions', callback);
-		return () => ipcRenderer.removeAllListeners('toggle-collisions');
-	},
-	onResetLayout: (callback: () => void) => {
-		ipcRenderer.on('reset-layout', callback);
-		return () => ipcRenderer.removeAllListeners('reset-layout');
-	},
+	onToggleCollisions: (callback: () => void) => subscribe('toggle-collisions', callback),
+	onResetLayout: (callback: () => void) => subscribe('reset-layout', callback),
 	showFolderContextMenu: (folderData: { name: string; path: string }) =>
 		ipcRenderer.send('show-folder-context-menu', folderData),
 
 	onFolderAction: (
 		callback: (action: string, folderData: { name: string; path: string }) => void
-	) => {
-		const subscription = (
-			_event: Electron.IpcRendererEvent,
-			action: string,
-			folderData: { name: string; path: string }
-		) => callback(action, folderData);
-		ipcRenderer.on('folder-action', subscription);
-		return () => ipcRenderer.removeListener('folder-action', subscription);
-	},
-	onFolderMenuClosed: (callback: (folderData: { name: string; path: string }) => void) => {
-		const subscription = (
-			_event: Electron.IpcRendererEvent,
-			folderData: { name: string; path: string }
-		) => callback(folderData);
-		ipcRenderer.on('folder-menu-closed', subscription);
-		return () => ipcRenderer.removeListener('folder-menu-closed', subscription);
-	},
+	) => subscribe('folder-action', callback),
+	onFolderMenuClosed: (callback: (folderData: { name: string; path: string }) => void) =>
+		subscribe('folder-menu-closed', callback),
 	createFolder: (folderNode: FolderNode, newFolderName: string, pd: ProjectData) =>
 		ipcRenderer.invoke('config:createFolder', folderNode, newFolderName, pd),
 	deleteFolder: (folderNode: FolderNode, pd: ProjectData) =>

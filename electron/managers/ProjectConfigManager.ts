@@ -6,12 +6,14 @@ import { ProjectsConfig } from '../../global/types/projectConfig';
 import { ProjectData } from '../../global/types/projectData';
 import { FileSystemService } from './FileSystemService';
 import { EngineConfigManager } from './EngineConfigManager';
+import { validateEntryName } from './pathSecurity';
 
 export class ProjectConfigManager {
 	private readonly configPath: string;
 	private config: ProjectsConfig;
 	private readonly fileSystemService: FileSystemService;
 	private readonly engineConfigManager: EngineConfigManager;
+	private activeProjectRoot: string | null = null;
 
 	constructor(
 		fileSystemService: FileSystemService = new FileSystemService(),
@@ -66,6 +68,27 @@ export class ProjectConfigManager {
 			return path.join(process.cwd(), 'engine', 'shaders');
 		}
 		return path.join(process.resourcesPath, 'engine', 'shaders');
+	}
+
+	public setActiveProject(pd: ProjectData | null): void {
+		if (!pd) {
+			this.activeProjectRoot = null;
+			return;
+		}
+		if (!pd.path || !validateEntryName(pd.name).ok) {
+			this.activeProjectRoot = null;
+			return;
+		}
+		const projectPath = path.resolve(this.fileSystemService.getProjectPath(pd));
+		this.activeProjectRoot = this.fileSystemService.exists(projectPath) ? projectPath : null;
+	}
+
+	public getActiveProjectRoot(): string | null {
+		return this.activeProjectRoot;
+	}
+
+	public getAllowedProjectRoots(): string[] {
+		return this.activeProjectRoot ? [this.activeProjectRoot] : [];
 	}
 
 	public validateProjectPath(pd: ProjectData): boolean {
@@ -123,6 +146,13 @@ export class ProjectConfigManager {
 
 	public removeProject(pd: ProjectData): void {
 		console.log(pd);
+		if (
+			this.activeProjectRoot &&
+			pd.path &&
+			this.activeProjectRoot === path.resolve(this.fileSystemService.getProjectPath(pd))
+		) {
+			this.activeProjectRoot = null;
+		}
 		this.config.projects = this.config.projects.filter((p) => p.name !== pd.name);
 		this.saveProjectConfiguration();
 	}
@@ -155,12 +185,16 @@ export class ProjectConfigManager {
 
 	public openProjectDirectory(pd: ProjectData): boolean {
 		try {
+			if (!pd.path || !validateEntryName(pd.name).ok) {
+				return false;
+			}
 			if (!this.validateProjectPath(pd)) {
 				return false;
 			}
 
 			this.addProjectData(pd);
 			this.engineConfigManager.ensureEngineConfig(pd);
+			this.setActiveProject(pd);
 
 			return true;
 		} catch (error) {
@@ -171,6 +205,9 @@ export class ProjectConfigManager {
 
 	public createProjectDirectory(pd: ProjectData): boolean {
 		try {
+			if (!pd.path || !validateEntryName(pd.name).ok) {
+				return false;
+			}
 			const projectPath = this.fileSystemService.getProjectPath(pd);
 
 			if (this.fileSystemService.exists(projectPath)) {
@@ -205,6 +242,7 @@ export class ProjectConfigManager {
 
 			this.addProjectData(pd);
 			this.engineConfigManager.ensureEngineConfig(pd);
+			this.setActiveProject(pd);
 
 			return true;
 		} catch (error) {

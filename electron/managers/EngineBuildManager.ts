@@ -54,7 +54,7 @@ export class EngineBuildManager {
 		private readonly options?: EngineBuildManagerOptions
 	) {}
 
-	public setMainWindow(window: BrowserWindow): void {
+	public setMainWindow(window: BrowserWindow | null): void {
 		this.mainWindow = window;
 	}
 
@@ -62,9 +62,27 @@ export class EngineBuildManager {
 		return Boolean(this.buildProcess && !this.buildProcess.killed);
 	}
 
+	public cancelBuild(): boolean {
+		if (!this.buildProcess || this.buildProcess.killed) {
+			return false;
+		}
+		const killed = this.buildProcess.kill();
+		if (killed) {
+			this.buildProcess = null;
+		}
+		return killed;
+	}
+
 	private notifyMainWindow<T>(channel: string, data: T): void {
 		if (!this.mainWindow) {
 			console.warn('Main window not set, cannot send notification');
+			return;
+		}
+		if (
+			(typeof this.mainWindow.isDestroyed === 'function' && this.mainWindow.isDestroyed()) ||
+			(typeof this.mainWindow.webContents?.isDestroyed === 'function' &&
+				this.mainWindow.webContents.isDestroyed())
+		) {
 			return;
 		}
 		this.mainWindow.webContents.send(channel, data);

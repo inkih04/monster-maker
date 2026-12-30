@@ -193,4 +193,28 @@ describe('ProjectConfigManager', () => {
 			}
 		}
 	});
+
+	it('tracks active project root safely and rejects invalid project names', () => {
+		expect(manager.getAllowedProjectRoots()).toEqual([]);
+
+		// Reject traversal project names
+		expect(manager.createProjectDirectory({ name: '../evil', path: projectsRoot })).toBe(false);
+		expect(manager.openProjectDirectory({ name: '../evil', path: projectsRoot })).toBe(false);
+		expect(manager.getAllowedProjectRoots()).toEqual([]);
+
+		// Creating or opening sets active project root
+		const pd: ProjectData = { name: 'ActiveGame', path: projectsRoot };
+		expect(manager.createProjectDirectory(pd)).toBe(true);
+		expect(manager.getAllowedProjectRoots()).toEqual([path.join(projectsRoot, 'ActiveGame')]);
+
+		// Clearing active project clears allowed roots
+		manager.setActiveProject(null);
+		expect(manager.getAllowedProjectRoots()).toEqual([]);
+
+		// Opening re-sets active project root; removing clears it
+		expect(manager.openProjectDirectory(pd)).toBe(true);
+		expect(manager.getAllowedProjectRoots()).toEqual([path.join(projectsRoot, 'ActiveGame')]);
+		manager.removeProject(pd);
+		expect(manager.getAllowedProjectRoots()).toEqual([]);
+	});
 });

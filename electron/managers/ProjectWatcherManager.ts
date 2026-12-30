@@ -5,6 +5,7 @@ import { ProjectData } from '../../global/types/projectData';
 import FolderNode from '../../global/types/folderNode';
 import { FileSystemService } from './FileSystemService';
 import { FileSystemWatcher } from './FileSystemWatcher';
+import { normalizeSlashes, resolveContainedPath } from './pathSecurity';
 
 export class ProjectWatcherManager {
 	private currentWatchedFolder: { pd: ProjectData; folder: FolderNode } | null = null;
@@ -14,7 +15,7 @@ export class ProjectWatcherManager {
 		private readonly fileSystemWatcher: FileSystemWatcher = new FileSystemWatcher()
 	) {}
 
-	public setMainWindow(window: BrowserWindow): void {
+	public setMainWindow(window: BrowserWindow | null): void {
 		this.fileSystemWatcher.setMainWindow(window);
 	}
 
@@ -31,8 +32,12 @@ export class ProjectWatcherManager {
 	private getFilesInFolder(pd: ProjectData, folder: FolderNode): string[] {
 		try {
 			const projectPath = this.fileSystemService.getProjectPath(pd);
-			const fullFolderPath = path.join(projectPath, folder.path);
-			return this.fileSystemService.readFilesInFolder(fullFolderPath);
+			const resolved = resolveContainedPath(projectPath, folder.path, { allowRoot: true });
+			if (!resolved.ok) {
+				log(resolved.error + ' (fail while reading files in folder)');
+				return [];
+			}
+			return this.fileSystemService.readFilesInFolder(resolved.fullPath);
 		} catch (error) {
 			log(error + ' (fail while reading files in folder)');
 			return [];
@@ -58,15 +63,15 @@ export class ProjectWatcherManager {
 
 	public startWatchingFiles(pd: ProjectData, folder: FolderNode): void {
 		const projectPath = this.fileSystemService.getProjectPath(pd);
-		const fullFolderPath = path.join(projectPath, folder.path);
+		const resolved = resolveContainedPath(projectPath, folder.path, { allowRoot: true });
 
-		if (!this.fileSystemService.exists(fullFolderPath)) {
+		if (!resolved.ok || !this.fileSystemService.exists(resolved.fullPath)) {
 			return;
 		}
 
 		this.currentWatchedFolder = { pd, folder };
 
-		this.fileSystemWatcher.watchFiles('files-in-folder', fullFolderPath, () => {
+		this.fileSystemWatcher.watchFiles('files-in-folder', resolved.fullPath, () => {
 			const files = this.getFilesInFolder(pd, folder);
 			this.fileSystemWatcher.notifyMainWindow('files-changed', files);
 		});
@@ -82,9 +87,9 @@ export class ProjectWatcherManager {
 			return;
 		}
 
-		const normalizedFile = relativeFilePath.replace(/\\/g, '/');
+		const normalizedFile = normalizeSlashes(relativeFilePath);
 		const folderPath = path.posix.dirname(normalizedFile);
-		const watchedFolderPath = this.currentWatchedFolder.folder.path.replace(/\\/g, '/');
+		const watchedFolderPath = normalizeSlashes(this.currentWatchedFolder.folder.path);
 
 		if (folderPath === watchedFolderPath) {
 			const files = this.getFilesInFolder(

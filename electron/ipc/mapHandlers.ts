@@ -7,7 +7,8 @@ import { AtlasService } from '../managers/atlasService';
 
 export function setupMapHandlers(
 	mapManager: MapManager = new MapManager(),
-	atlasService: AtlasService = new AtlasService()
+	atlasService: AtlasService = new AtlasService(),
+	getAllowedProjectRoots?: () => string[]
 ): void {
 	ipcMain.handle('export-map', async (_event, mapData: string) => {
 		try {
@@ -79,7 +80,13 @@ export function setupMapHandlers(
 			maxGpuSize: number
 		) => {
 			try {
-				return atlasService.splitTileset(imagePath, configPath, existingConfig, maxGpuSize);
+				return atlasService.splitTileset(
+					imagePath,
+					configPath,
+					existingConfig,
+					maxGpuSize,
+					getAllowedProjectRoots?.()
+				);
 			} catch (error) {
 				return { success: false, error: String(error) };
 			}

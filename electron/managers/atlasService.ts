@@ -2,6 +2,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { Jimp } from 'jimp';
 import { TileSetConfig, TileSetSubImage } from '../../global/types/tileSetConfig';
+import { isPathInsideRoot } from './pathSecurity';
 
 const DEFAULT_MAX_GPU_SIZE = 4096;
 
@@ -16,9 +17,31 @@ export class AtlasService {
 		imagePath: string,
 		configPath: string,
 		existingConfig: TileSetConfig,
-		maxGpuSize: number = DEFAULT_MAX_GPU_SIZE
+		maxGpuSize: number = DEFAULT_MAX_GPU_SIZE,
+		allowedRoots?: string[]
 	): Promise<SplitTilesetResult> {
 		try {
+			if (allowedRoots !== undefined) {
+				if (allowedRoots.length === 0) {
+					return { success: false, error: 'No active project directory' };
+				}
+				const imageAllowed = allowedRoots.some((root) =>
+					isPathInsideRoot(root, imagePath, { allowSame: false, followSymlinks: true })
+				);
+				const configAllowed = allowedRoots.some((root) =>
+					isPathInsideRoot(root, configPath, { allowSame: false, followSymlinks: true })
+				);
+				if (!imageAllowed || !configAllowed) {
+					return { success: false, error: 'Path escapes project directory' };
+				}
+			}
+
+			const tileSizeX = existingConfig.tileSizeX;
+			const tileSizeY = existingConfig.tileSizeY;
+			if (tileSizeX <= 0 || tileSizeY <= 0) {
+				return { success: false, error: 'Invalid tile size' };
+			}
+
 			const image = await Jimp.read(imagePath);
 			const atlasWidth = image.width;
 			const atlasHeight = image.height;
@@ -36,9 +59,6 @@ export class AtlasService {
 				}
 			}
 
-			const tileSizeX = existingConfig.tileSizeX;
-			const tileSizeY = existingConfig.tileSizeY;
-
 			const tilesPerSliceX = Math.floor(maxGpuSize / tileSizeX);
 			const tilesPerSliceY = Math.floor(maxGpuSize / tileSizeY);
 
@@ -48,6 +68,15 @@ export class AtlasService {
 			const atlasDir = path.dirname(imagePath);
 			const imageBaseName = path.basename(imagePath, path.extname(imagePath));
 			const subImagesDir = path.join(atlasDir, `.${imageBaseName}_atlas`);
+
+			if (
+				allowedRoots !== undefined &&
+				!allowedRoots.some((root) =>
+					isPathInsideRoot(root, subImagesDir, { allowSame: false, followSymlinks: true })
+				)
+			) {
+				return { success: false, error: 'Path escapes project directory' };
+			}
 
 			if (!fs.existsSync(subImagesDir)) {
 				fs.mkdirSync(subImagesDir, { recursive: true });

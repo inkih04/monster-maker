@@ -6,14 +6,16 @@ import {
 	net,
 	protocol,
 	ipcMain,
+	session,
 } from 'electron';
 import { createRequire } from 'node:module';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { setupIpcHandlers } from './ipc';
+import { attachMainWindow, setupIpcHandlers, type BackendManagers } from './ipc';
 import defaultMenu from 'electron-default-menu';
 import { setupContextMenuHandlers } from './ipc/contextMenuHandlers';
 import { isEngineSourceAvailable } from './managers/EngineBuildManager';
+import { createProjectFileProtocolHandler } from './managers/pathSecurity';
 import mainI18n from './mainI18n';
 
 const require = createRequire(import.meta.url);
@@ -30,6 +32,25 @@ process.env.VITE_PUBLIC = VITE_DEV_SERVER_URL
 	: RENDERER_DIST;
 
 let win: BrowserWindow | null = null;
+let backendManagers: BackendManagers | null = null;
+
+function sendToMainWindow(channel: string, ...args: unknown[]): void {
+	if (!win || win.isDestroyed() || win.webContents.isDestroyed()) {
+		return;
+	}
+	win.webContents.send(channel, ...args);
+}
+
+function cleanupBackendResources(): void {
+	backendManagers?.fileSystemWatcher.stopAllWatchers();
+	if (backendManagers?.engineProcessManager.isRunning()) {
+		backendManagers.engineProcessManager.stopEngine();
+	}
+	if (backendManagers?.engineBuildManager.isBuilding()) {
+		backendManagers.engineBuildManager.cancelBuild();
+	}
+	backendManagers?.projectConfigManager.setActiveProject(null);
+}
 
 function buildAppMenu() {
 	const t = (key: string) => mainI18n.t(key);
@@ -45,7 +66,7 @@ function buildAppMenu() {
 				checked: false,
 				accelerator: 'CmdOrCtrl+K',
 				click: () => {
-					win?.webContents.send('toggle-collisions');
+					sendToMainWindow('toggle-collisions');
 				},
 			},
 			{
@@ -53,7 +74,7 @@ function buildAppMenu() {
 				type: 'normal',
 				accelerator: 'CmdOrCtrl+r',
 				click: () => {
-					win?.webContents.send('reset-layout');
+					sendToMainWindow('reset-layout');
 				},
 			},
 			{ type: 'separator' },
@@ -75,7 +96,7 @@ function buildAppMenu() {
 				{
 					label: t('menu.compileEngine'),
 					type: 'normal',
-					click: () => win?.webContents.send('compile-engine-request'),
+					click: () => sendToMainWindow('compile-engine-request'),
 				},
 			],
 		});
@@ -89,7 +110,7 @@ function buildAppMenu() {
 				type: 'radio',
 				checked: mainI18n.language === 'en',
 				click: () => {
-					win?.webContents.send('change-language', 'en');
+					sendToMainWindow('change-language', 'en');
 					mainI18n.changeLanguage('en').then(() => {
 						Menu.setApplicationMenu(Menu.buildFromTemplate(buildAppMenu()));
 					});
@@ -100,7 +121,7 @@ function buildAppMenu() {
 				type: 'radio',
 				checked: mainI18n.language === 'es',
 				click: () => {
-					win?.webContents.send('change-language', 'es');
+					sendToMainWindow('change-language', 'es');
 					mainI18n.changeLanguage('es').then(() => {
 						Menu.setApplicationMenu(Menu.buildFromTemplate(buildAppMenu()));
 					});
@@ -115,7 +136,10 @@ function buildAppMenu() {
 			{
 				label: t('menu.closeProject'),
 				type: 'normal',
-				click: () => win?.webContents.send('close-project'),
+				click: () => {
+					backendManagers?.projectConfigManager.setActiveProject(null);
+					sendToMainWindow('close-project');
+				},
 			},
 			{ type: 'separator' },
 			{
@@ -125,64 +149,64 @@ function buildAppMenu() {
 					{
 						label: t('menu.map'),
 						type: 'normal',
-						click: () => win?.webContents.send('create-new-file', 'map'),
+						click: () => sendToMainWindow('create-new-file', 'map'),
 					},
 					{
 						label: t('menu.prefab'),
 						type: 'normal',
-						click: () => win?.webContents.send('create-new-file', 'prefab'),
+						click: () => sendToMainWindow('create-new-file', 'prefab'),
 					},
 					{
 						label: t('menu.script'),
 						type: 'normal',
-						click: () => win?.webContents.send('create-new-file', 'script'),
+						click: () => sendToMainWindow('create-new-file', 'script'),
 					},
 					{
 						label: t('menu.dialog'),
 						type: 'normal',
-						click: () => win?.webContents.send('create-new-file', 'dialog'),
+						click: () => sendToMainWindow('create-new-file', 'dialog'),
 					},
 					{
 						label: 'Data',
 						type: 'normal',
-						click: () => win?.webContents.send('create-new-file', 'data'),
+						click: () => sendToMainWindow('create-new-file', 'data'),
 					},
 				],
 			},
 			{
 				label: t('menu.addNewFile'),
 				type: 'normal',
-				click: () => win?.webContents.send('add-new-file'),
+				click: () => sendToMainWindow('add-new-file'),
 			},
 			{
 				label: t('menu.save'),
 				type: 'normal',
 				accelerator: 'CmdOrCtrl+S',
-				click: () => win?.webContents.send('save-file'),
+				click: () => sendToMainWindow('save-file'),
 			},
 			{ type: 'separator' },
 			{
 				label: t('menu.compressMaps'),
 				type: 'normal',
-				click: () => win?.webContents.send('compress-maps-request'),
+				click: () => sendToMainWindow('compress-maps-request'),
 			},
 			{
 				label: t('menu.decompressMaps'),
 				type: 'normal',
-				click: () => win?.webContents.send('decompress-maps-request'),
+				click: () => sendToMainWindow('decompress-maps-request'),
 			},
 			{ type: 'separator' },
 			{
 				label: t('menu.exportMapJSON'),
 				accelerator: 'CmdOrCtrl+E',
 				click: () => {
-					win?.webContents.send('export-map-request');
+					sendToMainWindow('export-map-request');
 				},
 			},
 			{
 				label: t('menu.exportMapPNG'),
 				click: () => {
-					win?.webContents.send('export-map-PNG-request');
+					sendToMainWindow('export-map-PNG-request');
 				},
 			},
 		],
@@ -206,7 +230,40 @@ function createWindow() {
 		},
 	});
 
-	win.webContents.session.webRequest.onHeadersReceived((details, callback) => {
+	win.webContents.on('did-finish-load', () => {
+		sendToMainWindow('main-process-message', new Date().toLocaleString());
+	});
+
+	win.once('ready-to-show', () => {
+		if (VITE_DEV_SERVER_URL) {
+			win?.showInactive();
+		} else {
+			win?.show();
+		}
+	});
+
+	if (VITE_DEV_SERVER_URL) {
+		win.loadURL(VITE_DEV_SERVER_URL);
+	} else {
+		const indexPath = path.join(RENDERER_DIST, 'index.html');
+		win.loadFile(indexPath).catch((err) => console.error('Error cargando index:', err));
+	}
+
+	win.on('closed', () => {
+		cleanupBackendResources();
+		if (backendManagers) {
+			attachMainWindow(backendManagers, null);
+		}
+		win = null;
+	});
+
+	if (backendManagers) {
+		attachMainWindow(backendManagers, win);
+	}
+}
+
+app.whenReady().then(() => {
+	session.defaultSession.webRequest.onHeadersReceived((details, callback) => {
 		const csp = VITE_DEV_SERVER_URL
 			? [
 					"default-src 'self' http://localhost:5173 ws://localhost:5173;",
@@ -231,37 +288,18 @@ function createWindow() {
 		});
 	});
 
-	win.webContents.on('did-finish-load', () => {
-		win?.webContents.send('main-process-message', new Date().toLocaleString());
-	});
+	backendManagers = setupIpcHandlers();
+	setupContextMenuHandlers();
 
-	win.once('ready-to-show', () => {
-		if (VITE_DEV_SERVER_URL) {
-			win?.showInactive();
-		} else {
-			win?.show();
-		}
-	});
-
-	if (VITE_DEV_SERVER_URL) {
-		win.loadURL(VITE_DEV_SERVER_URL);
-	} else {
-		const indexPath = path.join(RENDERER_DIST, 'index.html');
-		win.loadFile(indexPath).catch((err) => console.error('Error cargando index:', err));
-	}
-
-	setupIpcHandlers(win);
-}
-
-app.whenReady().then(() => {
-	protocol.handle('project-file', (request) => {
-		const url = request.url.replace('project-file://', '');
-		const decodedPath = decodeURIComponent(url);
-		return net.fetch(pathToFileURL(decodedPath).toString());
-	});
+	protocol.handle(
+		'project-file',
+		createProjectFileProtocolHandler(
+			() => backendManagers?.projectConfigManager.getAllowedProjectRoots() ?? [],
+			(fileUrl) => net.fetch(fileUrl)
+		)
+	);
 
 	createWindow();
-	setupContextMenuHandlers();
 
 	ipcMain.on('language-changed', (_event, lng: string) => {
 		mainI18n.changeLanguage(lng).then(() => {
@@ -270,6 +308,10 @@ app.whenReady().then(() => {
 	});
 
 	Menu.setApplicationMenu(Menu.buildFromTemplate(buildAppMenu()));
+});
+
+app.on('before-quit', () => {
+	cleanupBackendResources();
 });
 
 app.on('window-all-closed', () => {

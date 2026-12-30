@@ -62,6 +62,13 @@ describe('ProjectWatcherManager', () => {
 		expect(mocks.watch).not.toHaveBeenCalled();
 	});
 
+	it('ignores folder paths escaping the project directory', () => {
+		const outsideDir = path.join(tempDir, 'Outside');
+		fs.mkdirSync(outsideDir, { recursive: true });
+		manager.startWatchingFiles(pd, { name: 'Outside', path: '../Outside' });
+		expect(mocks.watch).not.toHaveBeenCalled();
+	});
+
 	it('watches directory structure and stops cleanly', () => {
 		manager.startWatching(pd);
 		expect(watcherInstances).toHaveLength(1);
@@ -97,5 +104,24 @@ describe('ProjectWatcherManager', () => {
 		mockSend.mockClear();
 		manager.notifyFilesChangedIfWatched('resources/scripts/main.lua');
 		expect(mockSend).not.toHaveBeenCalled();
+	});
+
+	it('skips notifications without throwing when mainWindow or webContents is destroyed', () => {
+		const destroyedSend = vi.fn();
+		manager.setMainWindow({
+			isDestroyed: () => true,
+			webContents: { send: destroyedSend, isDestroyed: () => false },
+		} as unknown as BrowserWindow);
+
+		manager.startWatching(pd);
+		expect(() => watcherInstances[0].emit('addDir')).not.toThrow();
+		expect(destroyedSend).not.toHaveBeenCalled();
+
+		manager.setMainWindow({
+			isDestroyed: () => false,
+			webContents: { send: destroyedSend, isDestroyed: () => true },
+		} as unknown as BrowserWindow);
+		expect(() => watcherInstances[0].emit('unlinkDir')).not.toThrow();
+		expect(destroyedSend).not.toHaveBeenCalled();
 	});
 });
