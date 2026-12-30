@@ -61,6 +61,39 @@
 
 	--scrollBar-color: var(--color-6);
 	--bg-color: var(--color-2);
+
+	--color-on-accent: #ffffff;
+	--error-bg: #fff6f6;
+	--danger-hover-bg: #fde8e8;
+	--terminal-bg: #777c91;
+	--terminal-toolbar-bg: #63687c;
+	--terminal-text: #f1f4fe;
+}
+
+:root[data-theme='dark'] {
+	color-scheme: dark;
+
+	--color-1: #3b4252;
+	--color-2: #2e3440;
+	--color-3: #434c5e;
+	--color-4: #4c566a;
+	--color-5: #5e6980;
+	--color-6: #7b869e;
+	--color-7: #97a1b5;
+	--color-8: #aeb7c7;
+	--color-9: #c8d0dc;
+
+	--editor-line: #363d4c;
+
+	--scrollBar-color: var(--color-5);
+	--bg-color: var(--color-2);
+
+	--color-on-accent: #d8dee9;
+	--error-bg: rgba(239, 68, 68, 0.14);
+	--danger-hover-bg: rgba(239, 68, 68, 0.18);
+	--terminal-bg: #262b35;
+	--terminal-toolbar-bg: #2e3440;
+	--terminal-text: #c8d0dc;
 }
 
 *,
@@ -86,25 +119,42 @@ body {
 	width: 14px;
 	height: 14px;
 }
+
 ::-webkit-scrollbar-track {
 	background: transparent;
 }
+
 ::-webkit-scrollbar-thumb {
 	background-color: rgba(100, 110, 160, 0.5);
 	border-radius: 99px;
 	border: 3px solid transparent;
 	background-clip: padding-box;
 }
+
 ::-webkit-scrollbar-thumb:hover {
 	background-color: rgba(140, 155, 210, 0.8);
 	border: 3px solid transparent;
 	background-clip: padding-box;
 }
+
 ::-webkit-scrollbar-thumb:active {
 	background-color: #a0aadd;
 	border: 3px solid transparent;
 	background-clip: padding-box;
 }
+
 ::-webkit-scrollbar-corner {
 	background: transparent;
+}
+
+:root[data-theme='dark'] ::-webkit-scrollbar-thumb {
+	background-color: rgba(118, 129, 155, 0.4);
+}
+
+:root[data-theme='dark'] ::-webkit-scrollbar-thumb:hover {
+	background-color: rgba(150, 160, 181, 0.6);
+}
+
+:root[data-theme='dark'] ::-webkit-scrollbar-thumb:active {
+	background-color: rgba(176, 184, 201, 0.78);
 }

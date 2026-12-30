@@ -4,6 +4,7 @@ import {
 	dialog,
 	Menu,
 	MenuItemConstructorOptions,
+	nativeTheme,
 	net,
 	protocol,
 	ipcMain,
@@ -42,9 +43,28 @@ process.env.VITE_PUBLIC = VITE_DEV_SERVER_URL
 	? path.join(process.env.APP_ROOT, 'public')
 	: RENDERER_DIST;
 
+type ThemeMode = 'light' | 'dark' | 'system';
+
 let win: BrowserWindow | null = null;
 let backendManagers: BackendManagers | null = null;
 let windowStateManager: WindowStateManager | null = null;
+let currentTheme: ThemeMode = 'light';
+
+function isValidThemeMode(value: unknown): value is ThemeMode {
+	return value === 'light' || value === 'dark' || value === 'system';
+}
+
+function applyThemeMode(mode: unknown, notifyRenderer: boolean): void {
+	if (!isValidThemeMode(mode)) {
+		return;
+	}
+	currentTheme = mode;
+	nativeTheme.themeSource = mode;
+	if (notifyRenderer) {
+		sendToMainWindow('change-theme', mode);
+	}
+	Menu.setApplicationMenu(Menu.buildFromTemplate(buildAppMenu()));
+}
 
 function openExternalDocs(url: string): void {
 	try {
@@ -123,6 +143,30 @@ function buildAppMenu() {
 				click: () => {
 					sendToMainWindow('reset-layout');
 				},
+			},
+			{
+				label: t('menu.theme'),
+				type: 'submenu',
+				submenu: [
+					{
+						label: t('menu.themeLight'),
+						type: 'radio',
+						checked: currentTheme === 'light',
+						click: () => applyThemeMode('light', true),
+					},
+					{
+						label: t('menu.themeDark'),
+						type: 'radio',
+						checked: currentTheme === 'dark',
+						click: () => applyThemeMode('dark', true),
+					},
+					{
+						label: t('menu.themeSystem'),
+						type: 'radio',
+						checked: currentTheme === 'system',
+						click: () => applyThemeMode('system', true),
+					},
+				],
 			},
 			{ type: 'separator' },
 			{
@@ -410,6 +454,10 @@ app.whenReady().then(() => {
 		mainI18n.changeLanguage(lng).then(() => {
 			Menu.setApplicationMenu(Menu.buildFromTemplate(buildAppMenu()));
 		});
+	});
+
+	ipcMain.on('theme-changed', (_event, mode: ThemeMode) => {
+		applyThemeMode(mode, false);
 	});
 
 	Menu.setApplicationMenu(Menu.buildFromTemplate(buildAppMenu()));

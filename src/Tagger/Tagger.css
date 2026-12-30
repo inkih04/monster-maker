@@ -65,12 +65,27 @@
 	opacity: 0.9;
 }
 
+:root[data-theme='dark'] .tagger--tab-button {
+	color: var(--color-8);
+	opacity: 0.8;
+}
+
+:root[data-theme='dark'] .tagger--tab-button:hover {
+	color: var(--color-9);
+	opacity: 0.95;
+}
+
 .tagger--tab-active {
 	background-color: var(--color-2);
 	border-top-color: var(--color-9);
 	color: var(--color-9);
 	opacity: 1;
 	font-weight: 600;
+}
+
+:root[data-theme='dark'] .tagger--tab-active {
+	color: var(--color-9);
+	opacity: 1;
 }
 
 .tagger--bodycontainer {

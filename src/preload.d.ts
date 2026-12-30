@@ -39,6 +39,7 @@ declare global {
 			stopWatchingDirectory: () => Promise<{ success: boolean; error?: string }>;
 			onDirectoryStructureChanged: (callback: (structure: FolderNode[]) => void) => () => void;
 			onLanguageChange: (callback: (lng: string) => void) => () => void;
+			onThemeChange: (callback: (theme: 'light' | 'dark' | 'system') => void) => () => void;
 			exportMap: (mapData: string) => Promise<{ success: boolean; path?: string; error?: string }>;
 			onExportMapRequest: (callback: () => void) => () => void;
 			onExportMapPNGRequest: (callback: () => void) => () => void;
@@ -145,6 +146,7 @@ declare global {
 			) => Promise<{ success: boolean; error?: string; errorCode?: 'ESSENTIAL_FOLDER' }>;
 			onEngineLog: (callback: (engineLog: EngineLog) => void) => () => void;
 			notifyLanguageChange: (lng: string) => void;
+			notifyThemeChange: (theme: 'light' | 'dark' | 'system') => void;
 			getEngineConfig: (pd: ProjectData) => Promise<{
 				success: boolean;
 				config?: EngineConfig;

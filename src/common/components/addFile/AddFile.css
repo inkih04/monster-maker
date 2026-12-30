@@ -174,7 +174,7 @@
 .addFile--btn-cancel,
 .addFile--btn-add {
 	background-color: var(--color-5);
-	color: var(--color-1);
+	color: var(--color-on-accent);
 }
 
 .addFile--btn-cancel:hover,

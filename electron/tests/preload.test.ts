@@ -79,6 +79,7 @@ describe('preload subscription isolation', () => {
 				payload: [[{ name: 'resources', path: 'resources' }]],
 			},
 			{ method: 'onLanguageChange', channel: 'change-language', payload: ['es'] },
+			{ method: 'onThemeChange', channel: 'change-theme', payload: ['dark'] },
 			{ method: 'onCompileEngineRequest', channel: 'compile-engine-request', payload: [] },
 			{
 				method: 'onEngineLog',

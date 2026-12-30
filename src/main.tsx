@@ -6,6 +6,7 @@ import ReactDOM from 'react-dom/client';
 import Layout from './Layout/Layout.tsx';
 import './index.css';
 import { LanguageListener } from './common/listeners/LanguageListener.ts';
+import { ThemeListener } from './common/listeners/ThemeListener.ts';
 import { FileListener } from './common/listeners/FileListener.ts';
 import { ToastProvider } from './common/components/toast/ToastContext'; 
 
@@ -26,6 +27,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
 		<ToastProvider>
 			<FileListener />
 			<LanguageListener />
+			<ThemeListener />
 			<Layout />
 		</ToastProvider>
 	</React.StrictMode>

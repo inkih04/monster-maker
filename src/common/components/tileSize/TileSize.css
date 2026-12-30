@@ -128,7 +128,7 @@
 
 .tileSize--btn-cancel {
 	background-color: var(--color-5);
-	color: var(--color-1);
+	color: var(--color-on-accent);
 }
 
 .tileSize--btn-cancel:hover {
@@ -137,7 +137,7 @@
 
 .tileSize--btn-create {
 	background-color: var(--color-5);
-	color: var(--color-1);
+	color: var(--color-on-accent);
 }
 
 .tileSize--btn-create:hover {

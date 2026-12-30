@@ -3,8 +3,8 @@
 	flex-direction: column;
 	height: 100%;
 	width: 100%;
-	background-color: var(--color-7);
-	color: var(--color-1);
+	background-color: var(--terminal-bg);
+	color: var(--terminal-text);
 	font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', 'Consolas', monospace;
 	font-size: var(--font-ssm);
 	overflow: hidden;
@@ -17,7 +17,7 @@
 	justify-content: space-between;
 	gap: var(--space-sm);
 	padding: var(--space-sm) var(--space-md);
-	background-color: var(--color-8);
+	background-color: var(--terminal-toolbar-bg);
 	border-bottom: 1px solid rgba(0, 0, 0, 0.2);
 	flex-shrink: 0;
 	z-index: 2;
@@ -43,7 +43,7 @@
 	font-weight: 700;
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
-	color: var(--color-1);
+	color: var(--terminal-text);
 	transition: all 0.15s ease;
 	opacity: 0.4;
 }
@@ -129,7 +129,7 @@
 	font-weight: 500;
 	letter-spacing: 0.05em;
 	line-height: 1.2;
-	color: var(--color-2);
+	color: var(--terminal-text);
 	transition: all 0.15s ease;
 	white-space: nowrap;
 	min-width: 72px;
@@ -137,7 +137,7 @@
 }
 
 .debugTerminal__action:hover:not(:disabled) {
-	color: var(--color-1);
+	color: var(--terminal-text);
 	border-color: rgba(241, 244, 254, 0.5);
 	background-color: rgba(241, 244, 254, 0.15);
 }
@@ -185,7 +185,7 @@
 	align-items: center;
 	justify-content: center;
 	height: 100%;
-	color: var(--color-1);
+	color: var(--terminal-text);
 	font-size: var(--font-ssm);
 	letter-spacing: 0.08em;
 	user-select: none;
@@ -235,7 +235,7 @@
 
 .debugTerminal__timestamp {
 	flex-shrink: 0;
-	color: var(--color-1);
+	color: var(--terminal-text);
 	font-size: 0.68rem;
 	letter-spacing: 0.02em;
 	user-select: none;
@@ -278,7 +278,7 @@
 }
 
 .debugTerminal__message--info {
-	color: var(--color-1);
+	color: var(--terminal-text);
 }
 .debugTerminal__message--warn {
 	color: #e8c87a;
